@@ -20,9 +20,6 @@ set $menu noctalia msg panel-toggle launcher
 
 ### Output configuration
 #
-# Default wallpaper (more resolutions are available in /usr/share/backgrounds/sway/)
-output * bg /usr/share/backgrounds/sway/Sway_Wallpaper_Blue_1920x1080.png fill
-#
 # Example configuration:
 #
 #   output HDMI-A-1 resolution 1920x1080 position 1920,0
@@ -90,7 +87,7 @@ output * bg /usr/share/backgrounds/sway/Sway_Wallpaper_Blue_1920x1080.png fill
     bindsym $mod+Ctrl+l exec noctalia msg session lock
 
     # Display panel
-    bindsym Mod4+p exec noctalia msg panel-toggle jonilchan/display-manager:panel
+    bindsym $mod+p exec noctalia msg panel-toggle jonilchan/display-manager:panel
 
 #
 # Moving around:
@@ -231,9 +228,8 @@ bindsym $mod+r mode "resize"
     bindsym Shift+Print exec noctalia msg plugin alexander/screen-toolkit:service all ocr
 
 #
-# Status Bar:
+# Status Bar: Noctalia
 #
-# Read `man 5 sway-bar` for more information about this section.
 
 # Noctalia desktop shell
 exec noctalia
