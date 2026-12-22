@@ -88,6 +88,10 @@ output * bg /usr/share/backgrounds/sway/Sway_Wallpaper_Blue_1920x1080.png fill
 
     # Lock screen
     bindsym $mod+Ctrl+l exec noctalia msg session lock
+
+    # Display panel
+    bindsym Mod4+p exec noctalia msg panel-toggle jonilchan/display-manager:panel
+
 #
 # Moving around:
 #
@@ -251,3 +255,5 @@ gaps inner 6
 gaps outer 3
 
 include /etc/sway/config.d/*
+
+include ~/.config/sway/noctalia
