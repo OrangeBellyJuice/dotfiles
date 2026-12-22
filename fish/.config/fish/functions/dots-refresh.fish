@@ -1,21 +1,94 @@
-function dots-refresh
-    set -l repo ~/dotfiles
-    set -l tmp (mktemp -d)
-    
-    pacman -Qqen > $tmp/pacman.txt; or return
-    pacman -Qqem > $tmp/foreign.txt
-    noctalia config export merged --credentials omit > $tmp/config.toml; or return
-    
-    sed -i '/^\[location\]$/,/^\[/{ /^address = /d; }' $tmp/config.toml
-    noctalia config validate $tmp/config.toml; or return
-    
-    mv $tmp/pacman.txt $repo/packages/
-    mv $tmp/foreign.txt $repo/packages/
-    mv $tmp/config.toml $repo/noctalia/.config/noctalia/
-    
-    cp /etc/systemd/zram-generator.conf $repo/system/etc/systemd/
-    cp /etc/greetd/config.toml $repo/system/etc/greetd/
-    
-    rmdir $tmp
-    git -C $repo status --short
+# Install at ~/.config/fish/functions/dots-refresh.fish (or its Stow source).
+# The Python 3.11+ standard library handles TOML validation and temporary files.
+function dots-refresh --description 'Refresh local dotfile snapshots without staging or committing'
+    command /usr/bin/python3 -I -c '
+import argparse
+import re
+import subprocess
+import sys
+import tempfile
+import tomllib
+from pathlib import Path
+
+parser = argparse.ArgumentParser(prog="dots-refresh")
+parser.add_argument("--dry-run", action="store_true", help="validate and list changes only")
+args = parser.parse_args()
+home = Path.home()
+repo = home / "dotfiles"
+
+def run(*cmd):
+    return subprocess.check_output(cmd, cwd=repo, text=True)
+
+def portable_config(raw):
+    # Noctalia emits conventional TOML tables. Drop location data, including
+    # coordinates, without storing the raw GUI export anywhere on disk.
+    original = tomllib.loads(raw)
+    if not original:
+        raise ValueError("Noctalia returned an empty export")
+    lines = []
+    section = ""
+    for line in raw.splitlines(keepends=True):
+        header = re.fullmatch(r"\[+([^\]]+)\]+", line.strip())
+        if header:
+            section = header[1].split(".")[0].strip()
+        if section == "location":
+            continue
+        line = line.replace(str(home) + "/", "~/")
+        if section == "wallpaper" and re.match(r"\s*(path|directory)\s*=", line):
+            line = re.sub(r"~/Downloads(?=/|\x22)", "~/Pictures/Wallpaper", line)
+        lines.append(line)
+    result = "".join(lines)
+    clean = tomllib.loads(result)
+    if "location" in clean or set(clean) != set(original) - {"location"}:
+        raise ValueError("Unexpected Noctalia tables after filtering")
+    return result
+
+def refresh():
+    if not (repo / ".git").is_dir():
+        raise ValueError(f"Expected a Git repository at {repo}")
+    targets = {
+        "packages/pacman.txt": run("pacman", "-Qqen"),
+        "packages/foreign.txt": run("pacman", "-Qqem"),
+        "noctalia/.config/noctalia/config.toml": portable_config(
+            run("noctalia", "config", "export", "merged", "--credentials", "omit")
+        ),
+    }
+    # Keep the hand-filtered kernel parameters file intact.
+    for src in ("/etc/systemd/zram-generator.conf", "/etc/greetd/config.toml"):
+        targets["system" + src] = Path(src).read_text()
+
+    # Stage all five snapshots outside the worktree before replacing any file.
+    with tempfile.TemporaryDirectory(dir=repo / ".git") as tmp:
+        changes = []
+        for rel, text in targets.items():
+            dst = repo / rel
+            if dst.is_symlink() or dst.resolve() != repo.resolve() / rel:
+                raise ValueError(f"Unexpected symlink at {rel}")
+            if not text.strip() and rel != "packages/foreign.txt":
+                raise ValueError(f"Empty snapshot for {rel}")
+            if str(home) in text or re.search(r"/(?:home|Users)/[^/\s]+", text):
+                raise ValueError(f"Personal path remains in {rel}. Review locally.")
+            stage = Path(tmp) / rel
+            stage.parent.mkdir(parents=True, exist_ok=True)
+            stage.write_text(text)
+            if rel.startswith("noctalia/"):
+                subprocess.run(["noctalia", "config", "validate", str(stage)], check=True)
+            if not dst.is_file() or dst.read_bytes() != stage.read_bytes():
+                changes.append((stage, dst))
+        if not changes:
+            print("Snapshots are up to date.")
+        for stage, dst in changes:
+            if args.dry_run:
+                print("Would update", dst.relative_to(repo))
+            else:
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                stage.replace(dst)
+                print("Updated", dst.relative_to(repo))
+    subprocess.run(["git", "status", "--short"], cwd=repo, check=True)
+
+try:
+    refresh()
+except (OSError, ValueError, subprocess.CalledProcessError) as error:
+    sys.exit(f"dots-refresh stopped: {error}")
+' $argv
 end

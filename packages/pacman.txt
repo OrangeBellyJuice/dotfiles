@@ -47,6 +47,8 @@ fastfetch
 firewalld
 fish
 git
+git-filter-repo
+gitleaks
 go-yq
 greetd
 gst-libav

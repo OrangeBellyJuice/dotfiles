@@ -77,7 +77,7 @@ force = true
 temperature_night = 3000
 
 [plugins]
-enabled = [ "fel/ocr", "alexander/screen-toolkit" ]
+enabled = [ "alexander/screen-toolkit", "jonilchan/display-manager" ]
 
 [shell]
 popup_shadows = false
@@ -96,6 +96,9 @@ builtin = "Nord"
 community_palette = "Nord Aurora"
 source = "builtin"
 wallpaper_scheme = "m3-content"
+
+    [theme.templates]
+    builtin_ids = [ "btop", "gtk3", "kitty", "sway" ]
 
 [wallpaper]
 directory = "~/Pictures/Wallpaper"
