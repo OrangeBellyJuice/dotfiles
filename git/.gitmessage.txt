@@ -1,0 +1,9 @@
+
+# Subject line (50 characters or fewer)
+# Use the imperative mood
+# Capitalize the first letter
+# No trailing period
+
+# Leave a blank line before the body.
+# Wrap lines at 72 characters.
+# Explain what changed and why.
