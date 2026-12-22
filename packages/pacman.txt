@@ -6,6 +6,7 @@ b43-fwcutter
 base
 base-devel
 bash-completion
+bat
 bind
 bluez
 bluez-utils
@@ -20,9 +21,13 @@ diffutils
 dmidecode
 dmraid
 dnsmasq
+docker
+docker-buildx
+docker-compose
 dosfstools
 downgrade
 dracut
+duckdb
 duf
 e2fsprogs
 efibootmgr
@@ -36,11 +41,13 @@ eos-packagelist
 eos-rankmirrors
 ethtool
 exfatprogs
+eza
 f2fs-tools
 fastfetch
 firewalld
 fish
 git
+go-yq
 greetd
 gst-libav
 gst-plugin-pipewire
@@ -60,6 +67,7 @@ inxi
 iptables
 iwd
 jfsutils
+jq
 kernel-install-for-dracut
 kitty
 less
@@ -102,6 +110,7 @@ openssh
 pacman-contrib
 pavucontrol
 perl
+pgcli
 pipewire-alsa
 pipewire-jack
 pipewire-pulse
@@ -109,8 +118,10 @@ pkgfile
 playerctl
 plocate
 poppler-glib
+postgresql-libs
 power-profiles-daemon
 python
+python-debugpy
 python-defusedxml
 python-jinja
 python-packaging
@@ -119,6 +130,7 @@ reflector
 reflector-simple
 rsync
 rtkit
+ruff
 s-nail
 sg3_utils
 smartmontools
@@ -132,15 +144,19 @@ tesseract
 tesseract-data-eng
 texinfo
 tldr
+tree-sitter-cli
 ttf-bitstream-vera
 ttf-dejavu
 ttf-liberation
+ttf-nerd-fonts-symbols-mono
 ttf-opensans
+ty
 unrar
 unzip
 upower
 usb_modeswitch
 usbutils
+uv
 vulkan-intel
 wev
 wget
@@ -148,6 +164,7 @@ which
 whois
 wireless-regdb
 wireplumber
+wl-clipboard
 xdg-desktop-portal-wlr
 xdg-user-dirs
 xdg-utils
@@ -162,4 +179,5 @@ xorg-xkill
 xorg-xrandr
 xterm
 yay
+zoxide
 zram-generator
