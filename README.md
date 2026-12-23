@@ -1,7 +1,8 @@
 # EndeavourOS dotfiles
 
-My Sway and Noctalia setup for a Lenovo Yoga C940. I use Fish in Kitty
-and work on Python and SQL in LazyVim.
+My Sway and Noctalia setup for a Lenovo Yoga C940. I launch apps with
+Ulauncher, use Fish in Kitty and work in LazyVim. I use Python and SQL
+for data work, C for learning and C++ for competitive programming.
 
 [Shortcuts](#shortcuts) · [Restore a machine](#restore-a-machine) · [Refresh snapshots](#refresh-snapshots)
 
@@ -12,23 +13,33 @@ linked file changes the copy in this repository.
 
 | Package | What I use it for |
 | --- | --- |
-| [sway](sway/.config/sway/config) | Window management, keyboard shortcuts and Noctalia integration |
-| [kitty](kitty/.config/kitty/kitty.conf) | Terminal appearance and behaviour |
+| [sway](sway/.config/sway/config) | Window management, keyboard shortcuts, Ulauncher startup and the Redglass cursor |
+| [kitty](kitty/.config/kitty/kitty.conf) | Terminal settings and the Tokyo Night Storm theme |
 | [fish](fish/.config/fish/config.fish) | File listings with eza, previews with bat, navigation with zoxide and fuzzy search with fzf |
-| [nvim](nvim/.config/nvim/) | LazyVim, a right-hand file explorer, Python tooling and SQL with Dadbod |
+| [nvim](nvim/.config/nvim/) | LazyVim, a right-hand file explorer, Python tooling, C and C++ with clangd, and SQL with Dadbod |
 | [git](git/.gitmessage.txt) | Commit message template |
 | [fastfetch](fastfetch/.config/fastfetch/config.jsonc) | System information in the terminal |
 | [luciole](luciole/.config/luciole/settings.toml) | File manager preferences |
 | [xdg](xdg/.config/mimeapps.list) | Default applications |
 
-I keep three directories **outside Stow**. [noctalia](noctalia/.config/noctalia/config.toml)
-holds a filtered desktop export, [packages](packages/) lists explicitly
-installed packages, and [system](system/etc/) holds selected system settings.
+I manage these files **outside Stow**.
+
+- [noctalia](noctalia/.config/noctalia/config.toml) holds a filtered export of my desktop settings.
+- `ulauncher/.config/ulauncher/` is where I keep manual copies of my preferences, shortcuts and extension settings.
+- [packages](packages/) lists explicitly installed packages.
+- [system](system/etc/) holds selected system settings.
 
 ## Shortcuts
 
+I swap Caps Lock and left Ctrl in Sway. The shortcuts below use the
+remapped keys.
+
 | Where | Keys | Action |
 | --- | --- | --- |
+| Sway | `Ctrl` + `Space` | Toggle Ulauncher |
+| Sway | `Super` + `Enter` | Open Kitty |
+| Sway | `Super` + `B` | Split the focused window horizontally for side-by-side windows |
+| Sway | `Super` + `V` | Split the focused window vertically to open the next window below it |
 | Sway | `Super` + `P` | Open the Noctalia display panel |
 | Sway | `Super` + `Ctrl` + `L` | Lock the session |
 | Sway | `Print Screen` | Capture a region |
@@ -39,9 +50,18 @@ installed packages, and [system](system/etc/) holds selected system settings.
 | LazyVim | `Space d c` | Start or continue debugging |
 | LazyVim | `Space D` | Open the database interface |
 
+In Ulauncher, I type `g youtube` to search Google in my default browser.
+The other search keywords are `so` for Stack Overflow and `wiki` for Wikipedia.
+
+### Development tools
+
 I install uv, Ruff, ty and debugpy through pacman. In a Python buffer,
 `Ctrl-S` saves and formats with Ruff. I use ty for type checking and
 debugpy for breakpoints.
+
+For C and C++, LazyVim's `lang.clangd` extra provides editor support.
+On EndeavourOS, the `gcc` package supplies both `gcc` and `g++`. I compile
+single-file programs from Fish.
 
 ## Restore a machine
 
@@ -60,9 +80,11 @@ For a checkout with push access over SSH, use
 ### 1. Choose packages and preview the links
 
 Use the [native](packages/pacman.txt) and [foreign](packages/foreign.txt)
-package lists to choose what to install. Preview the links for the packages
-you want. For just the terminal setup, use `fish git kitty` at the end of
-both Stow commands.
+package lists to choose what to install. For this desktop, install
+`ulauncher` from the AUR and `xcursor-themes` for the Redglass cursor.
+
+Preview the links for the packages you want. For just the terminal setup,
+use `fish git kitty` at the end of both Stow commands.
 
 ```sh
 stow --simulate --verbose --no-folding --target="$HOME" fastfetch fish git kitty luciole nvim sway xdg
@@ -77,10 +99,31 @@ stow --no-folding --target="$HOME" fastfetch fish git kitty luciole nvim sway xd
 
 ### 2. Restore desktop settings
 
-- Compare the [Noctalia export](noctalia/.config/noctalia/config.toml) with
-  the local configuration. Restore the settings you want before running
-  `dots-refresh`. Set up the `alexander/screen-toolkit` and
-  `jonilchan/display-manager` plugins for the capture and display shortcuts.
+**Ulauncher.** Before starting Ulauncher, copy the saved JSON files from
+the repository root. The commands below leave existing files untouched.
+Compare those files manually. If the snapshot is missing, skip this step
+and configure Ulauncher in Preferences.
+
+```sh
+mkdir -p ~/.config/ulauncher
+cp --update=none ulauncher/.config/ulauncher/settings.json ~/.config/ulauncher/
+cp --update=none ulauncher/.config/ulauncher/shortcuts.json ~/.config/ulauncher/
+cp --update=none ulauncher/.config/ulauncher/extensions.json ~/.config/ulauncher/
+```
+
+Sway starts Ulauncher hidden at login, binds `Ctrl` + `Space` to
+`ulauncher-toggle` and removes the launcher border. If Sway is already
+running and Ulauncher is closed, run `swaymsg 'exec ulauncher --hide-window'`
+after reloading the configuration.
+
+**Noctalia and Kitty.** Compare the [Noctalia export](noctalia/.config/noctalia/config.toml)
+with the local configuration. Restore the settings you want before running
+`dots-refresh`. I use Noctalia's built-in Nord palette and leave its Kitty
+template disabled. Kitty loads Tokyo Night Storm from `current-theme.conf`.
+If that file is missing, select Tokyo Night Storm with `kitten themes`.
+
+- Set up the `alexander/screen-toolkit` and `jonilchan/display-manager`
+  plugins for the OCR and display shortcuts.
 - Put wallpapers in `~/Pictures/Wallpaper` and create
   `~/Pictures/Screenshots` for captures. Check the selected image and monitor
   names on the new machine.
@@ -146,5 +189,15 @@ access to both system files below. It updates five snapshots.
 
 The function asks Noctalia to omit credentials, removes the location
 section, shortens home paths to `~/` and validates the resulting TOML.
-I update kernel parameters by hand. The function leaves staging, committing
-and pushing to me.
+It leaves staging, committing and pushing to me.
+
+### Manual updates
+
+I update kernel parameters by hand. When Ulauncher settings change,
+I review `settings.json`, `shortcuts.json` and `extensions.json` for private
+URLs, local paths and credentials before copying them from
+`~/.config/ulauncher/` into `ulauncher/.config/ulauncher/`.
+
+After changing Kitty themes, I check that `~/.config/kitty/current-theme.conf`
+still links to the repository copy. I also review changes to
+`lazyvim.json` and `lazy-lock.json` together after enabling a LazyVim extra.
