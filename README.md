@@ -25,7 +25,7 @@ linked file changes the copy in this repository.
 I manage these files **outside Stow**.
 
 - [noctalia](noctalia/.config/noctalia/config.toml) holds a filtered export of my desktop settings.
-- `ulauncher/.config/ulauncher/` is where I keep manual copies of my preferences, shortcuts and extension settings.
+- `ulauncher/.config/ulauncher/` holds snapshots of preferences, shortcuts and extension settings.
 - [packages](packages/) lists explicitly installed packages.
 - [system](system/etc/) holds selected system settings.
 
@@ -157,7 +157,7 @@ location data and other details a secret scanner can miss.
 
 ## Refresh snapshots
 
-After changing packages or desktop settings, I run this from Fish on the
+After changing packages, desktop settings, Ulauncher or Kitty, I run this from Fish on the
 configured machine. **The data flows from the machine into the repository.**
 Running it on a fresh install too early can replace the snapshots I want
 to restore.
@@ -177,7 +177,8 @@ git diff
 ```
 
 The function requires Python 3.11+, pacman, the Noctalia CLI and read
-access to both system files below. It updates five snapshots.
+access to both system files below. It refreshes five core snapshots and
+up to four application files.
 
 | Source | Destination |
 | --- | --- |
@@ -186,18 +187,25 @@ access to both system files below. It updates five snapshots.
 | Noctalia merged export | [Desktop settings](noctalia/.config/noctalia/config.toml) |
 | `/etc/greetd/config.toml` | [Login manager](system/etc/greetd/config.toml) |
 | `/etc/systemd/zram-generator.conf` | [Compressed swap](system/etc/systemd/zram-generator.conf) |
+| `~/.config/ulauncher/settings.json` | `ulauncher/.config/ulauncher/settings.json` |
+| `~/.config/ulauncher/shortcuts.json` | `ulauncher/.config/ulauncher/shortcuts.json` |
+| `~/.config/ulauncher/extensions.json` | `ulauncher/.config/ulauncher/extensions.json` |
+| `~/.config/kitty/current-theme.conf` | `kitty/.config/kitty/current-theme.conf` |
 
 The function asks Noctalia to omit credentials, removes the location
 section, shortens home paths to `~/` and validates the resulting TOML.
 It leaves staging, committing and pushing to me.
 
-### Manual updates
+For Ulauncher and Kitty, the function reads from `$XDG_CONFIG_HOME` when
+set. It skips missing files and keeps their previous snapshots. It also
+skips files that already point to their repository copies. If Kitty replaces
+a Stow link with a regular theme file, the next refresh copies that file
+back to the repository. It leaves the local file in place.
 
-I update kernel parameters by hand. When Ulauncher settings change,
-I review `settings.json`, `shortcuts.json` and `extensions.json` for private
-URLs, local paths and credentials before copying them from
-`~/.config/ulauncher/` into `ulauncher/.config/ulauncher/`.
+The function checks Ulauncher JSON for personal paths and common credential
+fields before writing any snapshots. I still review shortcuts and extension
+settings for private URLs and tokens. New files only appear in `git status`
+until staged, so I check `git diff --cached` before committing.
 
-After changing Kitty themes, I check that `~/.config/kitty/current-theme.conf`
-still links to the repository copy. I also review changes to
+I update kernel parameters by hand. I also review changes to
 `lazyvim.json` and `lazy-lock.json` together after enabling a LazyVim extra.

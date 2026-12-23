@@ -3,6 +3,8 @@
 function dots-refresh --description 'Refresh local dotfile snapshots without staging or committing'
     command /usr/bin/python3 -I -c '
 import argparse
+import json
+import os
 import re
 import subprocess
 import sys
@@ -15,6 +17,7 @@ parser.add_argument("--dry-run", action="store_true", help="validate and list ch
 args = parser.parse_args()
 home = Path.home()
 repo = home / "dotfiles"
+config = Path(os.environ.get("XDG_CONFIG_HOME") or home / ".config")
 
 def run(*cmd):
     return subprocess.check_output(cmd, cwd=repo, text=True)
@@ -43,6 +46,66 @@ def portable_config(raw):
         raise ValueError("Unexpected Noctalia tables after filtering")
     return result
 
+def check_paths(text, rel):
+    if str(home) in text or re.search(r"/(?:home|Users)/[^/\s]+", text):
+        raise ValueError(f"Personal path remains in {rel}. Review locally.")
+
+def check_json(value, rel):
+    # Check decoded strings too, including JSON-escaped paths. Never log values.
+    if isinstance(value, dict):
+        for key, item in value.items():
+            field = re.sub("[^a-z0-9]", "", key.lower())
+            if item and field.endswith(("password", "passwd", "secret", "token",
+                                        "apikey", "privatekey", "authorization")):
+                raise ValueError(f"Possible credential in {rel}. Review locally.")
+            check_paths(key, rel)
+            check_json(item, rel)
+    elif isinstance(value, list):
+        for item in value:
+            check_json(item, rel)
+    elif isinstance(value, str):
+        check_paths(value, rel)
+        if re.search(r"(?i)https?://[^/\s]+@|"
+                     r"[?&](?:api[_-]?key|access_token|token|password)=[^&\s]+", value):
+            raise ValueError(f"Possible URL credential in {rel}. Review locally.")
+
+def destination(rel):
+    dst = repo / rel
+    if dst.is_symlink() or dst.resolve() != repo.resolve() / rel:
+        raise ValueError(f"Unexpected symlink at {rel}")
+    if dst.exists() and not dst.is_file():
+        raise ValueError(f"Expected a regular file at {rel}")
+    return dst
+
+def app_snapshots(targets):
+    files = (
+        "ulauncher/settings.json",
+        "ulauncher/shortcuts.json",
+        "ulauncher/extensions.json",
+        "kitty/current-theme.conf",
+    )
+    for name in files:
+        src = config / name
+        rel = f"{Path(name).parent}/.config/{name}"
+        dst = destination(rel)
+        if not src.exists():
+            print("Skipping missing", name)
+            continue
+        if not src.is_file():
+            raise ValueError(f"Expected a regular file for {name}")
+        if dst.is_file() and src.samefile(dst):
+            print("Already linked", name)
+            continue
+        if src.is_symlink():
+            raise ValueError(f"Unexpected source link for {name}. Review locally.")
+        text = src.read_bytes().decode("utf-8")
+        if name.endswith(".json"):
+            obj = json.loads(text)
+            if not isinstance(obj, dict):
+                raise ValueError(f"Expected a JSON object in {name}")
+            check_json(obj, rel)
+        targets[rel] = text
+
 def refresh():
     if not (repo / ".git").is_dir():
         raise ValueError(f"Expected a Git repository at {repo}")
@@ -57,17 +120,16 @@ def refresh():
     for src in ("/etc/systemd/zram-generator.conf", "/etc/greetd/config.toml"):
         targets["system" + src] = Path(src).read_text()
 
-    # Stage all five snapshots outside the worktree before replacing any file.
+    app_snapshots(targets)
+
+    # Validate the complete batch before replacing any file.
     with tempfile.TemporaryDirectory(dir=repo / ".git") as tmp:
         changes = []
         for rel, text in targets.items():
-            dst = repo / rel
-            if dst.is_symlink() or dst.resolve() != repo.resolve() / rel:
-                raise ValueError(f"Unexpected symlink at {rel}")
+            dst = destination(rel)
             if not text.strip() and rel != "packages/foreign.txt":
                 raise ValueError(f"Empty snapshot for {rel}")
-            if str(home) in text or re.search(r"/(?:home|Users)/[^/\s]+", text):
-                raise ValueError(f"Personal path remains in {rel}. Review locally.")
+            check_paths(text, rel)
             stage = Path(tmp) / rel
             stage.parent.mkdir(parents=True, exist_ok=True)
             stage.write_text(text)
