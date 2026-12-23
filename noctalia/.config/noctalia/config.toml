@@ -1,4 +1,12 @@
 [bar.default]
+background_opacity = 0.4999999888241291
+center = [ "notifications", "clock" ]
+end = [ "tray", "color_picker", "nightlight", "network", "bluetooth", "volume", "battery", "session" ]
+font_weight = 600
+margin_ends = 0
+radius = 0
+shadow = false
+start = [ "workspaces", "media" ]
 
 [dock]
 reserve_space = false
@@ -74,7 +82,9 @@ widget_order = [ "lockscreen-login-box@eDP-1", "lockscreen-login-box@DP-3" ]
 [nightlight]
 enabled = true
 force = true
-temperature_night = 3000
+
+[osd.kinds]
+nightlight = false
 
 [plugins]
 enabled = [ "alexander/screen-toolkit", "jonilchan/display-manager" ]
@@ -85,7 +95,14 @@ popup_shadows = false
     [shell.animation]
     enabled = false
 
+    [shell.launcher]
+    categories = false
+    compact = true
+    layout = "simple"
+    show_app_origin_indicator = false
+
     [shell.panel]
+    borders = false
     shadow = false
 
     [shell.screenshot]
@@ -93,12 +110,12 @@ popup_shadows = false
 
 [theme]
 builtin = "Nord"
-community_palette = "Nord Aurora"
-source = "builtin"
-wallpaper_scheme = "m3-content"
+community_palette = "Zenbones"
+custom_palette = "Titan Nova - Tide"
+wallpaper_scheme = "vibrant"
 
     [theme.templates]
-    builtin_ids = [ "btop", "gtk3", "kitty", "sway" ]
+    builtin_ids = [ "btop", "gtk3", "sway" ]
 
 [wallpaper]
 directory = "~/Pictures/Wallpaper"
@@ -112,3 +129,27 @@ sync_transitions = false
 
     [wallpaper.monitors.eDP-1]
     path = "~/Pictures/Wallpaper/EndeavourOS-Titan_Nova.png"
+
+[widget.battery]
+display_mode = "graphic"
+
+[widget.clock]
+format = "{:%b %-d %H:%M}"
+
+[widget.media]
+hide_when_idle = true
+hide_when_no_media = true
+
+[widget.nightlight]
+color = "on_surface_variant"
+icon_color = "on_surface_variant"
+
+[widget.notifications]
+hide_when_no_unread = true
+
+[widget.volume]
+show_label = false
+
+[widget.workspaces]
+capsule = true
+font_scale = 1.25
