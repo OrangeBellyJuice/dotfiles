@@ -1,1 +1,2 @@
+ulauncher
 zen-browser-bin

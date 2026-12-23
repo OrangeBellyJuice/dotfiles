@@ -167,6 +167,7 @@ whois
 wireless-regdb
 wireplumber
 wl-clipboard
+xcursor-themes
 xdg-desktop-portal-wlr
 xdg-user-dirs
 xdg-utils
