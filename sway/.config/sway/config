@@ -16,7 +16,7 @@ set $right l
 # Your preferred terminal emulator
 set $term kitty
 # Your preferred application launcher
-set $menu noctalia msg panel-toggle launcher
+set $menu ulauncher-toggle
 
 ### Output configuration
 #
@@ -40,8 +40,11 @@ set $menu noctalia msg panel-toggle launcher
 # resumed. It will also lock your screen before your computer goes to sleep.
 
 ### Input configuration
-#
-# Example configuration:
+
+## Mouse cursor
+seat seat0 xcursor_theme redglass 24
+
+# Configuration:
 #
     input type:touchpad {
         dwt enabled
@@ -68,7 +71,7 @@ set $menu noctalia msg panel-toggle launcher
     bindsym $mod+Shift+q kill
 
     # Start your launcher
-    bindsym $mod+d exec $menu
+    bindsym Ctrl+space exec $menu
 
     # Drag floating windows by holding down $mod and left mouse button.
     # Resize them with right mouse button + $mod.
@@ -234,6 +237,9 @@ bindsym $mod+r mode "resize"
 # Noctalia desktop shell
 exec noctalia
 
+# Ulauncher application launcher
+exec ulauncher --hide-window
+
 # Noctalia controls
 bindsym $mod+comma exec noctalia msg settings-toggle
 bindsym $mod+period exec noctalia msg panel-toggle control-center
@@ -245,6 +251,9 @@ bindsym $mod+Shift+f exec luciole
 # Window appearence
 default_border pixel 2
 default_floating_border pixel 2
+
+# Remove Ulauncher borders
+for_window [app_id="ulauncher"] floating enable, border none
 
 # Window spacing
 gaps inner 6
