@@ -41,7 +41,7 @@ class RefreshTests(unittest.TestCase):
         self.results = {
             ("pacman", "-Qqen"): "bat\nfish\n",
             ("pacman", "-Qqem"): "",
-            ("dnf5", "repoquery", "--installed", "--userinstalled",
+            ("dnf5", "repoquery", "--userinstalled",
              r"--queryformat=%{name}\n"): "fish\nbat\nfish\n",
             ("dnf5", "repo", "list", "--enabled", "--json"):
                 '[{"id":"fedora","is_enabled":true},{"id":"disabled","is_enabled":false}]',

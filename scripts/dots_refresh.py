@@ -60,7 +60,7 @@ def inventory(distro):
         }
     if distro != "fedora":
         raise ValueError("Unsupported distribution")
-    packages = run("dnf5", "repoquery", "--installed", "--userinstalled",
+    packages = run("dnf5", "repoquery", "--userinstalled",
                    r"--queryformat=%{name}\n")
     repos = json.loads(run("dnf5", "repo", "list", "--enabled", "--json"))
     apps = run("flatpak", "list", "--app", "--columns=application,origin,installation")
