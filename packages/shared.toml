@@ -1,0 +1,21 @@
+# Tools wanted on both machines. Edit by hand. dots-refresh leaves this file alone.
+# Each entry uses the package name unless a distribution overrides it below.
+[groups]
+terminal = ["fastfetch", "fish", "kitty"]
+navigation = ["bat", "eza", "fd", "fzf", "ripgrep", "zoxide"]
+version_control = ["git", "git-filter-repo", "gitleaks"]
+editor = ["neovim", "tree-sitter-cli"]
+python = ["python3", "ruff", "ty", "uv"]
+utilities = ["btop", "duf", "jq", "rsync", "stow", "unzip", "yq"]
+desktop = ["ulauncher", "wl-clipboard"]
+
+# Use Mike Farah's yq on both machines.
+[names.endeavouros]
+python3 = "python"
+yq = "go-yq"
+
+[names.fedora]
+fd = "fd-find"
+
+# Ulauncher is a foreign package on the current laptop. The check includes
+# installed foreign packages. The list is not a pacman -S transaction.
