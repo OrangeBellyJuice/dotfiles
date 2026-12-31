@@ -11,6 +11,9 @@ start = [ "workspaces", "media" ]
 [dock]
 reserve_space = false
 
+[lockscreen]
+fingerprint = false
+
 [lockscreen_widgets]
 enabled = false
 schema_version = 2
@@ -82,6 +85,7 @@ widget_order = [ "lockscreen-login-box@eDP-1", "lockscreen-login-box@DP-3" ]
 [nightlight]
 enabled = true
 force = true
+temperature_day = 3400
 
 [osd.kinds]
 nightlight = false
@@ -112,6 +116,7 @@ popup_shadows = false
 builtin = "Nord"
 community_palette = "Zenbones"
 custom_palette = "Titan Nova - Tide"
+source = "custom"
 wallpaper_scheme = "vibrant"
 
     [theme.templates]

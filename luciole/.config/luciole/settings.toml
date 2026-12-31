@@ -1,6 +1,8 @@
 schema_version = 1
 
 [browser]
+reduce_animations = true
+show_hidden = false
 show_preview = true
 show_sidebar = true
 view_mode = "list"
