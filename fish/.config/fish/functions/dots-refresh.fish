@@ -118,7 +118,7 @@ def refresh():
     }
     # Keep the hand-filtered kernel parameters file intact.
     for src in ("/etc/systemd/zram-generator.conf", "/etc/greetd/config.toml"):
-        targets["system" + src] = Path(src).read_text()
+        targets["machines/laptop/system" + src] = Path(src).read_text()
 
     app_snapshots(targets)
 
