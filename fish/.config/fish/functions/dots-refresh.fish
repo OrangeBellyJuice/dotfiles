@@ -110,8 +110,8 @@ def refresh():
     if not (repo / ".git").is_dir():
         raise ValueError(f"Expected a Git repository at {repo}")
     targets = {
-        "packages/pacman.txt": run("pacman", "-Qqen"),
-        "packages/foreign.txt": run("pacman", "-Qqem"),
+        "packages/endeavour/pacman.txt": run("pacman", "-Qqen"),
+        "packages/endeavour/foreign.txt": run("pacman", "-Qqem"),
         "noctalia/.config/noctalia/config.toml": portable_config(
             run("noctalia", "config", "export", "merged", "--credentials", "omit")
         ),
@@ -127,7 +127,7 @@ def refresh():
         changes = []
         for rel, text in targets.items():
             dst = destination(rel)
-            if not text.strip() and rel != "packages/foreign.txt":
+            if not text.strip() and rel != "packages/endeavour/foreign.txt":
                 raise ValueError(f"Empty snapshot for {rel}")
             check_paths(text, rel)
             stage = Path(tmp) / rel
