@@ -1,0 +1,18 @@
+[machine]
+name = "desktop"
+hostname = "MS-7E06"
+distribution = "fedora"
+package_manager = "dnf"
+
+[desktop]
+compositor = "umbriel"
+shell = "noctalia"
+greeter = "noctalia-greeter"
+terminal = "kitty"
+file_manager = "luciole"
+browser = "zen"
+
+[hardware]
+gpu = "nvidia"
+touchpad = false
+battery = false
