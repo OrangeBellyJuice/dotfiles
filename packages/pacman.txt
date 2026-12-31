@@ -44,8 +44,10 @@ exfatprogs
 eza
 f2fs-tools
 fastfetch
+fd
 firewalld
 fish
+fzf
 git
 git-filter-repo
 gitleaks
@@ -131,6 +133,7 @@ python-packaging
 rebuild-detector
 reflector
 reflector-simple
+ripgrep
 rsync
 rtkit
 ruff
