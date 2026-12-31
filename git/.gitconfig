@@ -1,0 +1,15 @@
+[core]
+    editor = nvim
+
+[init]
+    defaultBranch = main
+
+[commit]
+    template = ~/.gitmessage.txt
+
+[hook "gitleaks"]
+    command = gitleaks git --pre-commit --staged --redact=100 --verbose
+    event = pre-commit
+
+[include]
+    path = ~/.gitconfig.local
