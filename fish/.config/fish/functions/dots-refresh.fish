@@ -112,7 +112,7 @@ def refresh():
     targets = {
         "packages/endeavour/pacman.txt": run("pacman", "-Qqen"),
         "packages/endeavour/foreign.txt": run("pacman", "-Qqem"),
-        "noctalia/.config/noctalia/config.toml": portable_config(
+        "machines/laptop/noctalia/.config/noctalia/config.toml": portable_config(
             run("noctalia", "config", "export", "merged", "--credentials", "omit")
         ),
     }
@@ -133,7 +133,7 @@ def refresh():
             stage = Path(tmp) / rel
             stage.parent.mkdir(parents=True, exist_ok=True)
             stage.write_text(text)
-            if rel.startswith("noctalia/"):
+            if rel.startswith("machines/laptop/noctalia/"):
                 subprocess.run(["noctalia", "config", "validate", str(stage)], check=True)
             if not dst.is_file() or dst.read_bytes() != stage.read_bytes():
                 changes.append((stage, dst))
