@@ -1,1 +1,5 @@
+ai.storyteller.deckcraft	artcraft-oci	user
+ai.storyteller.gridcraft	artcraft-oci	user
+ai.storyteller.pdfcraft	artcraft-oci	user
+ai.storyteller.wordcraft	artcraft-oci	user
 app.zen_browser.zen	flathub	user

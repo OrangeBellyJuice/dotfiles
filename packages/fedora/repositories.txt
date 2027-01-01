@@ -1,5 +1,9 @@
 fedora
 fedora-cisco-openh264
+rpmfusion-free
+rpmfusion-free-updates
+rpmfusion-nonfree
 rpmfusion-nonfree-nvidia-driver
+rpmfusion-nonfree-updates
 terra
 updates

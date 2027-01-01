@@ -28,6 +28,7 @@ filesystem
 firewalld
 fish
 flatpak
+fooyin
 fwupd
 fzf
 gcc-c++
@@ -56,6 +57,7 @@ langpacks-en
 less
 luciole
 man-db
+mpv
 ncurses
 neovim
 noctalia
@@ -74,6 +76,8 @@ procps-ng
 python3-neovim
 rootfiles
 rpm
+rpmfusion-free-release
+rpmfusion-nonfree-release
 rsync
 ruff
 selinux-policy-targeted
@@ -83,6 +87,7 @@ shim-x64
 sqlite
 sssd-common
 sssd-kcm
+steam
 stow
 sudo
 systemd
@@ -97,6 +102,7 @@ uv
 vim-minimal
 xdg-user-dirs
 xorg-x11-drv-nvidia-cuda
+xorg-x11-drv-nvidia-libs
 yq
 zoxide
 zram-generator-defaults
