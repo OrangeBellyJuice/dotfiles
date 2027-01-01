@@ -93,6 +93,9 @@ popup_shadows = false
     [shell.panel]
     shadow = false
 
+    [shell.screenshot]
+    directory = "~/Pictures/Screenshots"
+
     [shell.shadow]
     alpha = 0.0
 
@@ -109,13 +112,13 @@ directory = "~/Pictures/Wallpaper"
 transition_duration = 100.0
 
     [wallpaper.default]
-    path = "~/Pictures/Wallpaper/Zorin-Dark.jpg"
+    path = "~/Pictures/Wallpaper/Night-Desert-by-Daniel-Olah.jpg"
 
     [wallpaper.last]
-    path = "~/Pictures/Wallpaper/Zorin-Dark.jpg"
+    path = "~/Pictures/Wallpaper/Night-Desert-by-Daniel-Olah.jpg"
 
     [wallpaper.monitors.DP-1]
-    path = "~/Pictures/Wallpaper/Zorin-Dark.jpg"
+    path = "~/Pictures/Wallpaper/Night-Desert-by-Daniel-Olah.jpg"
 
 [weather]
 effects = false

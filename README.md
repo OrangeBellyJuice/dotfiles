@@ -177,7 +177,7 @@ backup. The [screenshots](#desktop-appearance) include the status bar.
 
 | Profile | Noctalia palette | Wallpaper to restore in `~/Pictures/Wallpaper/` |
 | --- | --- | --- |
-| Fedora desktop | [Alpine Blue](machines/desktop/noctalia/.config/noctalia/palettes/Alpine-Blue.json) | `Zorin-Dark.jpg` |
+| Fedora desktop | [Alpine Blue](machines/desktop/noctalia/.config/noctalia/palettes/Alpine-Blue.json) | `Night-Desert-by-Daniel-Olah.jpg` |
 | EndeavourOS laptop | [Titan Nova Tide](machines/laptop/noctalia/.config/noctalia/palettes/Titan%20Nova%20-%20Tide.json) | `EndeavourOS-Titan_Nova.png` |
 
 With `$machine` set to `desktop` or `laptop` from step 4, run this in Fish.
