@@ -1,211 +1,275 @@
-# EndeavourOS dotfiles
+# Fedora and EndeavourOS dotfiles
 
-My Sway and Noctalia setup for a Lenovo Yoga C940. I launch apps with
-Ulauncher, use Fish in Kitty and work in LazyVim. I use Python and SQL
-for data work, C for learning and C++ for competitive programming.
+I use Umbriel and Noctalia on a Fedora desktop and an EndeavourOS laptop.
+Both run Fish in Kitty, launch apps with Ulauncher and share a LazyVim
+setup for Python, SQL, C and C++. I keep Sway on the laptop as a fallback.
 
-[Shortcuts](#shortcuts) · [Restore a machine](#restore-a-machine) · [Refresh snapshots](#refresh-snapshots)
+[Restore a machine](#restore-a-machine) · [Development tools](#development-tools) · [Shortcuts](#shortcuts) · [Refresh snapshots](#refresh-snapshots) · [Checks](#checks)
 
-## Where things live
+| Machine | Session configuration | Package inventories | Refreshes shared snapshots |
+| --- | --- | --- | --- |
+| [Desktop](machines/desktop/profile.toml) · Fedora | [Umbriel](machines/desktop/umbriel/.config/umbriel/config.toml) · [Noctalia](machines/desktop/noctalia/.config/noctalia/config.toml) | [DNF](packages/fedora/dnf.txt) · [Repositories](packages/fedora/repositories.txt) · [Flatpak](packages/fedora/flatpak.txt) | Only with `--include-shared` |
+| [Laptop](machines/laptop/profile.toml) · EndeavourOS | [Umbriel](machines/laptop/umbriel/.config/umbriel/config.toml) · [Noctalia](machines/laptop/noctalia/.config/noctalia/config.toml) · [Sway](sway/.config/sway/config) | [Native](packages/endeavour/pacman.txt) · [Foreign](packages/endeavour/foreign.txt) | By default |
 
-GNU Stow links the following packages into my home directory. Editing a
-linked file changes the copy in this repository.
+**Stow links files from the repository into my home directory.** Editing
+a linked file changes the checkout immediately. Each machine has its own
+complete Umbriel configuration.
 
-| Package | What I use it for |
-| --- | --- |
-| [sway](sway/.config/sway/config) | Window management, keyboard shortcuts, Ulauncher startup and the Redglass cursor |
-| [kitty](kitty/.config/kitty/kitty.conf) | Terminal settings and the Tokyo Night Storm theme |
-| [fish](fish/.config/fish/config.fish) | File listings with eza, previews with bat, navigation with zoxide and fuzzy search with fzf |
-| [nvim](nvim/.config/nvim/) | LazyVim, a right-hand file explorer, Python tooling, C and C++ with clangd, and SQL with Dadbod |
-| [git](git/.gitmessage.txt) | Commit message template |
-| [fastfetch](fastfetch/.config/fastfetch/config.jsonc) | System information in the terminal |
-| [luciole](luciole/.config/luciole/settings.toml) | File manager preferences |
-| [xdg](xdg/.config/mimeapps.list) | Default applications |
-
-I manage these files **outside Stow**.
-
-- [noctalia](noctalia/.config/noctalia/config.toml) holds a filtered export of my desktop settings.
-- `ulauncher/.config/ulauncher/` holds snapshots of preferences, shortcuts and extension settings.
-- [packages](packages/) lists explicitly installed packages.
-- [system](system/etc/) holds selected system settings.
-
-## Shortcuts
-
-I swap Caps Lock and left Ctrl in Sway. The shortcuts below use the
-remapped keys.
-
-| Where | Keys | Action |
-| --- | --- | --- |
-| Sway | `Ctrl` + `Space` | Toggle Ulauncher |
-| Sway | `Super` + `Enter` | Open Kitty |
-| Sway | `Super` + `B` | Split the focused window horizontally for side-by-side windows |
-| Sway | `Super` + `V` | Split the focused window vertically to open the next window below it |
-| Sway | `Super` + `P` | Open the Noctalia display panel |
-| Sway | `Super` + `Ctrl` + `L` | Lock the session |
-| Sway | `Print Screen` | Capture a region |
-| Sway | `Shift` + `Print Screen` | Extract text from a region |
-| LazyVim | `Space e` | Toggle the file explorer on the right |
-| LazyVim | `Space r p` | Run the saved Python file with uv |
-| LazyVim | `Space d b` | Toggle a breakpoint |
-| LazyVim | `Space d c` | Start or continue debugging |
-| LazyVim | `Space D` | Open the database interface |
-
-In Ulauncher, I type `g youtube` to search Google in my default browser.
-The other search keywords are `so` for Stack Overflow and `wiki` for Wikipedia.
-
-### Development tools
-
-I install uv, Ruff, ty and debugpy through pacman. In a Python buffer,
-`Ctrl-S` saves and formats with Ruff. I use ty for type checking and
-debugpy for breakpoints.
-
-For C and C++, LazyVim's `lang.clangd` extra provides editor support.
-On EndeavourOS, the `gcc` package supplies both `gcc` and `g++`. I compile
-single-file programs from Fish.
+**`dots-refresh` copies settings from the running machine into the repository.**
+I restore local settings first. Running a refresh too early on a fresh install
+can replace the snapshots I wanted to keep.
 
 ## Restore a machine
 
-Start with Git and GNU Stow on EndeavourOS.
-The [refresh function](fish/.config/fish/functions/dots-refresh.fish)
-expects the checkout at `~/dotfiles`.
+### 1. Check out the repository and choose packages
+
+Start with Git, GNU Stow and Python 3.11 or newer. The
+[Fish function](fish/.config/fish/functions/dots-refresh.fish) expects a
+regular clone at `~/dotfiles`. I use SSH with a separate key on each machine.
 
 ```sh
-git clone https://github.com/OrangeBellyJuice/dotfiles.git ~/dotfiles
+git clone git@github.com:OrangeBellyJuice/dotfiles.git ~/dotfiles
 cd ~/dotfiles
 ```
 
-For a checkout with push access over SSH, use
-`git@github.com:OrangeBellyJuice/dotfiles.git` as the clone URL.
-
-### 1. Choose packages and preview the links
-
-Use the [native](packages/pacman.txt) and [foreign](packages/foreign.txt)
-package lists to choose what to install. For this desktop, install
-`ulauncher` from the AUR and `xcursor-themes` for the Redglass cursor.
-
-Preview the links for the packages you want. For just the terminal setup,
-use `fish git kitty` at the end of both Stow commands.
+The [shared package list](packages/shared.toml) is maintained by hand.
+The [package checker](scripts/shared_packages.py) translates names such as
+`fd` on EndeavourOS and `fd-find` on Fedora. Run the list command for the
+target distribution, then check the installed packages on that machine.
 
 ```sh
-stow --simulate --verbose --no-folding --target="$HOME" fastfetch fish git kitty luciole nvim sway xdg
+python3 scripts/shared_packages.py --list fedora
+python3 scripts/shared_packages.py --list endeavouros
+python3 scripts/shared_packages.py
 ```
 
-If Stow reports a conflict, compare the files and back up anything you want
-to keep. Once the preview looks right, create the links.
+Use the inventories above to choose additional packages. Check repository
+availability and hardware-specific packages before installing. On EndeavourOS
+I install Ulauncher from the AUR. On Fedora I use `dbus-tools` for the
+`dbus-send` command used by `ulauncher-toggle`.
+
+### 2. Link the shared configuration
+
+From `~/dotfiles`, preview the links. For just the terminal setup, select
+`fish git kitty` and skip the Neovim command. I keep Kitty's generated
+theme as a regular local file.
 
 ```sh
-stow --no-folding --target="$HOME" fastfetch fish git kitty luciole nvim sway xdg
+stow -nv --no-folding -t "$HOME" --ignore='current-theme\.conf$' fastfetch fish git kitty luciole
+stow -nv -t "$HOME" nvim
 ```
 
-### 2. Restore desktop settings
-
-**Ulauncher.** Before starting Ulauncher, copy the saved JSON files from
-the repository root. The commands below leave existing files untouched.
-Compare those files manually. If the snapshot is missing, skip this step
-and configure Ulauncher in Preferences.
+If Stow reports conflicts, compare the existing files and back up anything
+you want to keep. Check `~/.gitconfig` for personal settings before replacing
+it. When the preview looks right, apply the links.
 
 ```sh
-mkdir -p ~/.config/ulauncher
-cp --update=none ulauncher/.config/ulauncher/settings.json ~/.config/ulauncher/
-cp --update=none ulauncher/.config/ulauncher/shortcuts.json ~/.config/ulauncher/
-cp --update=none ulauncher/.config/ulauncher/extensions.json ~/.config/ulauncher/
+stow -v --no-folding -t "$HOME" --ignore='current-theme\.conf$' fastfetch fish git kitty luciole
+stow -v -t "$HOME" nvim
 ```
 
-Sway starts Ulauncher hidden at login, binds `Ctrl` + `Space` to
-`ulauncher-toggle` and removes the launcher border. If Sway is already
-running and Ulauncher is closed, run `swaymsg 'exec ulauncher --hide-window'`
-after reloading the configuration.
+The shared packages cover [Fish](fish/.config/fish/config.fish),
+[Kitty](kitty/.config/kitty/kitty.conf), [LazyVim](nvim/.config/nvim/),
+[Fastfetch](fastfetch/.config/fastfetch/config.jsonc),
+[Luciole](luciole/.config/luciole/settings.toml) and [Git](git/.gitconfig).
 
-**Noctalia and Kitty.** Compare the [Noctalia export](noctalia/.config/noctalia/config.toml)
-with the local configuration. Restore the settings you want before running
-`dots-refresh`. I use Noctalia's built-in Nord palette and leave its Kitty
-template disabled. Kitty loads Tokyo Night Storm from `current-theme.conf`.
-If that file is missing, select Tokyo Night Storm with `kitten themes`.
+### 3. Keep Git identity local
 
-- Set up the `alexander/screen-toolkit` and `jonilchan/display-manager`
-  plugins for the OCR and display shortcuts.
-- Put wallpapers in `~/Pictures/Wallpaper` and create
-  `~/Pictures/Screenshots` for captures. Check the selected image and monitor
-  names on the new machine.
-- Review [greetd](system/etc/greetd/config.toml),
-  [zram](system/etc/systemd/zram-generator.conf) and
-  [kernel parameters](system/etc/kernel/custom-parameters.txt) individually.
-  Login and boot settings depend on the machine.
-
-### 3. Set up Git
-
-Set your own `user.name` and `user.email` with `git config --global`.
-I use my GitHub noreply address for public commits and keep my personal Git
-configuration outside the repository.
-
-These commands set defaults for **all repositories for this user**.
-Install Neovim and Gitleaks first. The hook configuration requires Git
-2.54 or newer.
+The shared Git configuration includes `~/.gitconfig.local`. Set the identity
+there so personal details stay out of the shared file. Replace both examples
+with your own name and GitHub noreply address.
 
 ```sh
-git config --global core.editor nvim
-git config --global init.defaultBranch main
-git config --global commit.template '~/.gitmessage.txt'
-git config --global hook.gitleaks.command 'gitleaks git --pre-commit --staged --redact=100 --verbose'
-git config --global hook.gitleaks.event pre-commit
-git hook list --show-scope pre-commit
+touch ~/.gitconfig.local
+chmod 600 ~/.gitconfig.local
+git config --file ~/.gitconfig.local user.name "Your Name"
+git config --file ~/.gitconfig.local user.email "YOUR_GITHUB_NOREPLY_ADDRESS"
+git config --show-origin --get user.email
 ```
 
-Run `git commit` to open the template in Neovim. Gitleaks checks staged
-changes before the commit. I also review the diff for personal paths,
-location data and other details a secret scanner can miss.
+I use the [commit template](git/.gitmessage.txt) and Gitleaks for staged
+changes. With Git 2.54 or newer, check the configured pre-commit hook with
+`git hook list --show-scope pre-commit`.
+
+### 4. Link one Umbriel profile
+
+Install Umbriel, Noctalia and the applications used by the profile first.
+In Fish, choose **one** profile. Run `set machine desktop` on Fedora or
+`set machine laptop` on EndeavourOS. Then preview the links from the
+repository root.
+
+```fish
+umbriel config validate -c "$HOME/dotfiles/machines/$machine/umbriel/.config/umbriel/config.toml"
+stow -nv --no-folding -d "machines/$machine" -t "$HOME" umbriel
+```
+
+Resolve any conflicts before applying the links. If Umbriel already created a
+local configuration, compare it with the profile and back it up first.
+
+```fish
+stow -v --no-folding -d "machines/$machine" -t "$HOME" umbriel
+readlink -f ~/.config/umbriel/config.toml
+```
+
+The resolved path should point into the chosen machine's `umbriel` directory.
+In a running Umbriel session, check the active settings.
+
+```sh
+umbriel msg config-reload
+umbriel config get general.autostart
+```
+
+The list should include `noctalia`, `kitty` and
+`env GDK_BACKEND=x11 ulauncher --hide-window`. I run Ulauncher through
+XWayland because its results were clipped under native Wayland. Log out
+and back in to test autostart. If the screen is blank, press Super + Enter
+to open Kitty and check the link and autostart list again.
+
+On the laptop I also keep [default applications](machines/laptop/xdg/.config/mimeapps.list)
+and Sway. Preview those separately and repeat with `-v` in place of `-nv`
+to apply them.
+
+```sh
+stow -nv --no-folding -d machines/laptop -t "$HOME" xdg
+stow -nv --no-folding -t "$HOME" sway
+```
+
+### 5. Restore local settings
+
+- **Noctalia** — Compare the machine's filtered export with the live
+  configuration. Restore the settings you want and set location, wallpaper
+  and monitor names locally. Leave the export outside Stow.
+- **Kitty** — I use Tokyo Night Storm and keep Noctalia's Kitty template
+  disabled. If the theme snapshot is unavailable, select it with
+  `kitten themes`.
+- **Ulauncher** — Quit Ulauncher before copying its preferences. The commands
+  below preserve existing files. Compare any skipped files manually.
+- **System** — Review the selected files under `machines/<profile>/system/etc/`
+  individually, particularly greetd and zram. I maintain kernel parameters
+  by hand.
+
+```sh
+mkdir -p ~/.config/ulauncher ~/.config/kitty ~/Pictures/Wallpaper ~/Pictures/Screenshots
+cp -n ulauncher/.config/ulauncher/settings.json ~/.config/ulauncher/
+cp -n ulauncher/.config/ulauncher/shortcuts.json ~/.config/ulauncher/
+cp -n ulauncher/.config/ulauncher/extensions.json ~/.config/ulauncher/
+cp -n kitty/.config/kitty/current-theme.conf ~/.config/kitty/
+```
+
+## Development tools
+
+The [LazyVim extras](nvim/.config/nvim/lazyvim.json) enable Python, SQL,
+clangd and debugging. I check `:Mason` for `clangd`, `codelldb` and
+`sqlfluff`. I track Mason and uv tools separately from the system package
+inventories. I review `lazyvim.json` and `lazy-lock.json` together when changing
+the editor setup.
+
+### Fedora desktop
+
+```sh
+sudo dnf install gcc gcc-c++ make cmake sqlite postgresql python3-neovim
+uv tool install debugpy
+```
+
+In Fish, run `fish_add_path (uv tool dir --bin)` and restart Neovim.
+Check `:echo exepath('debugpy-adapter')`. The adapter lives in uv's tool
+environment, so the system Python may still report that it cannot import
+`debugpy`. The `python3-neovim` package supplies the editor's Python provider.
+
+### EndeavourOS laptop
+
+I install `uv`, `ruff`, `ty` and `python-debugpy` through pacman.
+The `gcc` package supplies both `gcc` and `g++`.
+
+### Check the editor
+
+| Language | What I check |
+| --- | --- |
+| Python | Open a project file and run `:checkhealth vim.lsp`. Look for active `ruff` and `ty` clients. Set a breakpoint and start debugging. |
+| C and C++ | Check that `clangd` attaches. For CMake projects, configure a debug build with `-DCMAKE_EXPORT_COMPILE_COMMANDS=ON`. Point CodeLLDB at the compiled executable. |
+| SQL | Open Dadbod, choose a connection and start a new query. Run `SELECT 1;` and check `:ConformInfo` for SQLFluff. |
+
+For a local SQL session, run this from a directory containing
+`analytics.db`. The connection lasts for that Neovim process.
+
+```sh
+env DBUI_URL="sqlite:$PWD/analytics.db" DBUI_NAME="Analytics" nvim query.sql
+```
+
+## Shortcuts
+
+I swap Caps Lock and left Ctrl. These shortcuts use the remapped keys.
+
+| Where | Keys | Action |
+| --- | --- | --- |
+| Umbriel and Sway | `Ctrl + Space` | Toggle Ulauncher |
+| Umbriel and Sway | `Super + Enter` | Open Kitty |
+| Umbriel and Sway | `Print Screen` | Capture a region |
+| Sway | `Super + B` / `Super + V` | Split horizontally / vertically |
+| Sway | `Super + Ctrl + L` | Lock the session |
+| Sway | `Super + P` | Open the Noctalia display panel |
+| Sway | `Shift + Print Screen` | Extract text from a region |
+| LazyVim | `Space e` | Toggle the right-hand file explorer |
+| LazyVim | `Space r p` | Run the saved Python file with uv |
+| LazyVim | `Space d b` / `Space d c` | Toggle a breakpoint / start or continue debugging |
+| LazyVim | `Space D` / `Space S` | Toggle Dadbod / execute a query in a Dadbod query buffer |
+| LazyVim | `Space w m` | Toggle window zoom |
+
+The Sway display and OCR shortcuts use Noctalia's
+`jonilchan/display-manager` and `alexander/screen-toolkit` plugins.
+In Ulauncher I use `g`, `so` and `wiki` to search Google, Stack Overflow
+and Wikipedia.
 
 ## Refresh snapshots
 
-After changing packages, desktop settings, Ulauncher or Kitty, I run this from Fish on the
-configured machine. **The data flows from the machine into the repository.**
-Running it on a fresh install too early can replace the snapshots I want
-to restore.
+Run the [refresh script](scripts/dots_refresh.py) through Fish on the
+configured machine. It needs the Noctalia CLI, read access to the selected
+system files and either pacman or DNF5 and Flatpak. It matches the short hostname to exactly one
+`machines/*/profile.toml` and verifies the distribution and package manager.
+If the profile is wrong, stop and check the hostname and profile first.
 
 ```fish
 cd ~/dotfiles
 dots-refresh --dry-run
 ```
 
-If the preview lists the changes I expect, I update the snapshots and
-review the diff.
+| Source | What gets refreshed |
+| --- | --- |
+| Fedora | DNF5 user-installed packages, enabled repository IDs and Flatpak apps with origin and installation |
+| EndeavourOS | Explicitly installed native and foreign packages from pacman |
+| Both machines | The active machine's filtered Noctalia export, `/etc/greetd/config.toml` and zram configuration when present |
+| Desktop only | `/etc/tmpfiles.d/noctalia-greeter.conf` when present |
+| Shared snapshots | Ulauncher settings, shortcuts, extensions and Kitty's `current-theme.conf` |
+
+The laptop refreshes shared snapshots by default. On the desktop, preview
+an intentional shared update with `dots-refresh --dry-run --include-shared`
+and apply it with `dots-refresh --include-shared`. Missing optional files
+keep their previous snapshots. The shared package manifest and linked
+Umbriel files are maintained separately.
+
+After reviewing the preview, I refresh and inspect the changes.
 
 ```fish
 dots-refresh
-git status --short
+git status --short -uall
 git diff
 ```
 
-The function requires Python 3.11+, pacman, the Noctalia CLI and read
-access to both system files below. It refreshes five core snapshots and
-up to four application files.
+The script asks Noctalia to omit credentials, removes location settings,
+shortens home paths and validates the export before replacing snapshots.
+I check new files, private URLs and personal paths before publishing.
+Stage only the intended paths, then run `git diff --cached --check` and
+`git diff --cached`. The script leaves staging, committing and pushing to me.
 
-| Source | Destination |
-| --- | --- |
-| `pacman -Qqen` | [Native packages](packages/pacman.txt) |
-| `pacman -Qqem` | [Foreign packages](packages/foreign.txt) |
-| Noctalia merged export | [Desktop settings](noctalia/.config/noctalia/config.toml) |
-| `/etc/greetd/config.toml` | [Login manager](system/etc/greetd/config.toml) |
-| `/etc/systemd/zram-generator.conf` | [Compressed swap](system/etc/systemd/zram-generator.conf) |
-| `~/.config/ulauncher/settings.json` | `ulauncher/.config/ulauncher/settings.json` |
-| `~/.config/ulauncher/shortcuts.json` | `ulauncher/.config/ulauncher/shortcuts.json` |
-| `~/.config/ulauncher/extensions.json` | `ulauncher/.config/ulauncher/extensions.json` |
-| `~/.config/kitty/current-theme.conf` | `kitty/.config/kitty/current-theme.conf` |
+## Checks
 
-The function asks Noctalia to omit credentials, removes the location
-section, shortens home paths to `~/` and validates the resulting TOML.
-It leaves staging, committing and pushing to me.
+Run these from the repository root. The tests simulate both profiles.
+The package check and dry run inspect the current machine.
 
-For Ulauncher and Kitty, the function reads from `$XDG_CONFIG_HOME` when
-set. It skips missing files and keeps their previous snapshots. It also
-skips files that already point to their repository copies. If Kitty replaces
-a Stow link with a regular theme file, the next refresh copies that file
-back to the repository. It leaves the local file in place.
+```sh
+python3 -B -m unittest discover -s tests -v
+python3 scripts/shared_packages.py
+```
 
-The function checks Ulauncher JSON for personal paths and common credential
-fields before writing any snapshots. I still review shortcuts and extension
-settings for private URLs and tokens. New files only appear in `git status`
-until staged, so I check `git diff --cached` before committing.
-
-I update kernel parameters by hand. I also review changes to
-`lazyvim.json` and `lazy-lock.json` together after enabling a LazyVim extra.
+In Fish, run `dots-refresh --dry-run` again after a refresh. An unchanged
+machine should report that its snapshots are up to date.
