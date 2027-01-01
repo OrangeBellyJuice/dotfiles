@@ -1,0 +1,190 @@
+#!/usr/bin/python3 -I
+"""Fedora desktop: open a user-owned Neovim with access to two local databases."""
+import json
+import os
+from pathlib import Path
+import shutil
+import socket
+import socketserver
+import subprocess
+import sys
+import tempfile
+import threading
+
+# The editor gets a private PATH entry. Only the launcher uses the original
+# terminal's sudo ticket. Run psql as postgres inside this specific container.
+CONTAINER = "local-postgres-postgres-1"
+PSQL = ["/usr/bin/sudo", "-n", "/usr/bin/docker", "exec", "-i", "--user",
+        "postgres", CONTAINER, "psql", "-X", "-U", "postgres", "-w"]
+INIT = """lua local dbs = vim.g.dbs or {}
+if vim.islist(dbs) then
+  table.insert(dbs, {name = 'Postgres analytics', url = 'postgresql:///analytics'})
+  table.insert(dbs, {name = 'DuckDB local', url = 'duckdb:' .. vim.env.SQLVIM_DUCK})
+else
+  dbs['Postgres analytics'] = 'postgresql:///analytics'
+  dbs['DuckDB local'] = 'duckdb:' .. vim.env.SQLVIM_DUCK
+end
+vim.g.dbs = dbs""".replace("\n", " ")
+
+
+# Load the installed adapters directly so the check leaves the user's UI alone.
+CHECK = r"""
+local function test()
+  local plugin = vim.fn.stdpath('data') .. '/lazy/vim-dadbod'
+  vim.opt.runtimepath:prepend(plugin)
+  local function query(cmd)
+    local out = vim.fn.system(cmd)
+    assert(vim.v.shell_error == 0, out)
+    return out
+  end
+  local path = vim.env.SQLVIM_CHECK
+  local pg = 'postgresql:///analytics'
+  local file = vim.fn['db#adapter#postgresql#input'](pg, path)
+  local out = query(file)
+  assert(out:find('analytics') and out:find('postgres'), out)
+  print('PostgreSQL file query OK')
+  local meta = vim.fn['db#adapter#postgresql#filter'](pg)
+  vim.list_extend(meta, {'--no-psqlrc', '-tA', '-c', 'SELECT current_database();'})
+  assert(vim.trim(query(meta)) == 'analytics')
+  print('PostgreSQL metadata query OK')
+  local duck = vim.fn['db#adapter#duckdb#command']('duckdb:' .. vim.env.SQLVIM_DUCK)
+  vim.list_extend(duck, {'-noheader', '-csv', '-c', 'SELECT 42;'})
+  local output = query(duck)
+  assert(vim.trim(output) == '42', output)
+  print('DuckDB query OK')
+end
+local ok, err = pcall(test)
+if not ok then
+  print(tostring(err))
+  vim.cmd('cquit 1')
+end
+vim.cmd('qa!')
+"""
+
+
+def options(args):
+    """Accept the installed Dadbod adapter's local queries and completion calls."""
+    if not isinstance(args, list) or not all(isinstance(x, str) for x in args):
+        raise ValueError("Invalid psql options")
+    flags, db = [], "analytics"
+    it = iter(args)
+    for arg in it:
+        if arg in ("-X", "--no-psqlrc", "-w"):
+            continue
+        if arg in ("-P", "-v", "-c", "--command"):
+            flags.extend([arg, next(it)])
+        elif arg in ("-tA", "-At", "-A", "-t", "-l", "-wltAX", "-q"):
+            flags.append(arg)
+        elif arg == "-f" and next(it) == "-":
+            flags.extend(["-f", "-"])
+        else:
+            target = next(it) if arg in ("--dbname", "-d") else arg
+            if target in ("postgresql:///analytics", "postgres:///analytics", "analytics"):
+                db = "analytics"
+            elif target in ("postgresql:///postgres", "postgres:///postgres", "postgres", "/postgres", ""):
+                db = "postgres"
+            else:
+                raise ValueError("sqlvim only supports the local Dadbod profile")
+    return ["-d", db] + flags
+
+
+def client(args):
+    # Dadbod hands psql a path on the host. Open it here, as the logged-in
+    # user, and pass its contents to psql over stdin. No host mounts required.
+    with socket.socket(socket.AF_UNIX) as sock:
+        source = 0
+        if len(args) >= 2 and args[-2] == "-f" and args[-1] != "-":
+            source = os.open(args[-1], os.O_RDONLY)
+            args[-1] = "-"
+        try:
+            sock.connect(os.environ["SQLVIM_SOCKET"])
+            socket.send_fds(sock, [b"Q"], [source, 1, 2])
+        finally:
+            if source != 0:
+                os.close(source)
+        sock.sendall(json.dumps(args).encode())
+        sock.shutdown(socket.SHUT_WR)
+        result = sock.recv(1)
+        return result[0] if result else 1
+
+
+class Query(socketserver.StreamRequestHandler):
+    def handle(self):
+        self.request.settimeout(5)
+        _, fds, _, _ = socket.recv_fds(self.request, 1, 3)
+        code = 1
+        try:
+            if len(fds) != 3:
+                return
+            raw = self.rfile.read(1024 * 1024 + 1)
+            if len(raw) > 1024 * 1024:
+                raise ValueError("Query argument too long. Use a SQL buffer.")
+            cmd = PSQL + options(json.loads(raw))
+            self.request.settimeout(None)
+            code = subprocess.call(cmd, stdin=fds[0], stdout=fds[1], stderr=fds[2])
+        except (OSError, ValueError, StopIteration):
+            if len(fds) == 3:
+                os.write(fds[2], b"sqlvim: invalid request or unavailable local client.\n")
+        finally:
+            for fd in fds:
+                os.close(fd)
+        self.request.sendall(bytes([code if 0 <= code <= 255 else 1]))
+
+
+class LocalQueries(socketserver.ThreadingMixIn, socketserver.UnixStreamServer):
+    daemon_threads = True
+
+
+def launch(args):
+    if os.geteuid() == 0:
+        raise SystemExit("Run sqlvim as your normal user.")
+    if os.environ.get("SQLVIM_SOCKET"):
+        raise SystemExit("Already in a sqlvim session.")
+    if not shutil.which("nvim") or not shutil.which("duckdb"):
+        raise SystemExit("Both nvim and duckdb must be on PATH.")
+    if subprocess.call(["/usr/bin/sudo", "-v"]):
+        return 1
+    db = Path.home() / "Projects/local-duckdb/analytics.duckdb"
+    db.parent.mkdir(parents=True, exist_ok=True)
+    if db.exists() and not db.is_file():
+        raise SystemExit("The DuckDB path is not a file.")
+    runtime = os.environ.get("XDG_RUNTIME_DIR") or None
+    with tempfile.TemporaryDirectory(prefix="sqlvim-", dir=runtime) as run:
+        (Path(run) / "psql").symlink_to(Path(__file__).resolve())
+        env = dict(os.environ, SQLVIM_SOCKET=run + "/db", SQLVIM_DUCK=str(db),
+                   PATH=run + os.pathsep + os.environ["PATH"])
+        with LocalQueries(env["SQLVIM_SOCKET"], Query) as server:
+            threading.Thread(target=server.serve_forever, daemon=True).start()
+            try:
+                # Probe from a child with no controlling terminal, like a Neovim job.
+                probe = subprocess.run(
+                    ["psql", "-w", "--dbname", "analytics", "-tA", "-c", "SELECT current_database()"],
+                    env=env, start_new_session=True, stdin=subprocess.DEVNULL,
+                    stdout=subprocess.PIPE, text=True)
+                if probe.returncode or probe.stdout.strip() != "analytics":
+                    raise SystemExit("PostgreSQL check failed. Run pgstart and check pgstatus.")
+                if args == ["--check"]:
+                    check = Path(run) / "check.lua"
+                    check.write_text(CHECK)
+                    sql = Path(run) / "test query.sql"
+                    sql.write_text("SELECT current_database(), current_user;\n")
+                    env["SQLVIM_CHECK"] = str(sql)
+                    env["SQLVIM_LUA"] = str(check)
+                    return subprocess.call(["nvim", "--headless", "-u", "NONE", "-i", "NONE",
+                                            "--cmd", INIT, "-c", "lua dofile(vim.env.SQLVIM_LUA)",
+                                            "-c", "cquit 1"], env=env, start_new_session=True)
+                editor = subprocess.Popen(["nvim", "--cmd", INIT, *args], env=env)
+                while True:
+                    try:
+                        return editor.wait()
+                    except KeyboardInterrupt:
+                        continue
+            finally:
+                server.shutdown()
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit((client if Path(sys.argv[0]).name == "psql" else launch)(sys.argv[1:]))
+    except (OSError, KeyError, subprocess.CalledProcessError) as error:
+        sys.exit(f"sqlvim: {error}")
