@@ -4,7 +4,21 @@ I use Umbriel and Noctalia on a Fedora desktop and an EndeavourOS laptop.
 Both run Fish in Kitty, launch apps with Ulauncher and share a LazyVim
 setup for Python, SQL, C and C++. I keep Sway on the laptop as a fallback.
 
-[Restore a machine](#restore-a-machine) · [Development tools](#development-tools) · [Shortcuts](#shortcuts) · [Refresh snapshots](#refresh-snapshots) · [Checks](#checks)
+[Appearance](#desktop-appearance) · [Restore a machine](#restore-a-machine) · [Development tools](#development-tools) · [Shortcuts](#shortcuts) · [Refresh snapshots](#refresh-snapshots) · [Checks](#checks)
+
+## Desktop appearance
+
+I use a solid bar, square corners and instant workspace switches on both machines.
+The active workspace is ice blue on Fedora and mint on EndeavourOS.
+
+| Fedora desktop · Alpine Blue | EndeavourOS laptop · Titan Nova Tide |
+| :--- | :--- |
+| [<img src="docs/appearance/fedora-alpine-blue.webp" width="480" alt="Starry sky over dark blue dunes with a blue Noctalia bar">](docs/appearance/fedora-alpine-blue.webp) | [<img src="docs/appearance/endeavour-titan-nova.webp" width="480" alt="A ringed planet over a rocky plain with a mint workspace indicator">](docs/appearance/endeavour-titan-nova.webp) |
+| [<img src="docs/appearance/fedora-alpine-blue.svg" width="480" alt="Alpine Blue colours. Surface #061F34, Panel #123651, Primary #83C5FF, Secondary #72DCF7, Tertiary #B2C3FF, Text #E7F5FF">](docs/appearance/fedora-alpine-blue.svg) | [<img src="docs/appearance/endeavour-titan-nova.svg" width="480" alt="Titan Nova Tide colours. Surface #2E333F, Panel #394A4C, Primary #98D5C2, Secondary #BBD1AE, Tertiary #96C8DF, Text #E9F5F2">](docs/appearance/endeavour-titan-nova.svg) |
+
+Open a screenshot or colour strip for the full-size view. [Restore the themes](#restore-the-themes).
+
+## Machine profiles
 
 | Machine | Session configuration | Package inventories | Refreshes shared snapshots |
 | --- | --- | --- | --- |
@@ -156,6 +170,32 @@ cp -n ulauncher/.config/ulauncher/extensions.json ~/.config/ulauncher/
 cp -n kitty/.config/kitty/current-theme.conf ~/.config/kitty/
 ```
 
+#### Restore the themes
+
+Git stores the palettes. I restore the original wallpapers from a separate
+backup. The [screenshots](#desktop-appearance) include the status bar.
+
+| Profile | Noctalia palette | Wallpaper to restore in `~/Pictures/Wallpaper/` |
+| --- | --- | --- |
+| Fedora desktop | [Alpine Blue](machines/desktop/noctalia/.config/noctalia/palettes/Alpine-Blue.json) | `Zorin-Dark.jpg` |
+| EndeavourOS laptop | [Titan Nova Tide](machines/laptop/noctalia/.config/noctalia/palettes/Titan%20Nova%20-%20Tide.json) | `EndeavourOS-Titan_Nova.png` |
+
+With `$machine` set to `desktop` or `laptop` from step 4, run this in Fish.
+It copies the selected profile’s palettes and leaves existing files alone.
+Fedora also includes [Zorin Ice](machines/desktop/noctalia/.config/noctalia/palettes/Zorin-Ice.json).
+
+```fish
+cd ~/dotfiles
+set palettes "machines/$machine/noctalia/.config/noctalia/palettes"
+mkdir -p ~/.config/noctalia/palettes ~/Pictures/Wallpaper
+cp -n "$palettes"/*.json ~/.config/noctalia/palettes/
+```
+
+Restore the matching wallpaper from backup. In Noctalia, select the custom
+palette and choose the image for each display. Enable **Umbriel** under
+**Settings → Templates → Compositors** to apply the colours to window borders.
+Noctalia generates `~/.config/umbriel/noctalia.toml` locally. Git ignores it.
+
 ### 6. Install the Fedora desktop font and cursor
 
 I use Symbols Nerd Font Mono for icons and Redglass for the pointer.
@@ -290,11 +330,6 @@ I adjust Night Light throughout the day. Both profiles leave
 `nightlight.temperature_day` and `nightlight.temperature_night` out of
 the snapshot and retain the rest of my Night Light settings. Refreshing
 does not change the running shell.
-
-The Fedora snapshot references `Alpine-Blue.json` and `Zorin-Dark.jpg`.
-Before restoring it, I copy the palette into `~/.config/noctalia/palettes/`
-and restore the wallpaper from my backup to `~/Pictures/Wallpaper/`.
-I keep the laptop's Titan theme separate.
 
 I check new files, private URLs and personal paths before publishing.
 Stage only the intended paths, then run `git diff --cached --check` and
