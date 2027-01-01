@@ -1,0 +1,18 @@
+[machine]
+name = "laptop"
+hostname = "C940"
+distribution = "endeavouros"
+package_manager = "pacman"
+
+[desktop]
+compositor = "sway"
+shell = "noctalia"
+greeter = "noctalia-greeter"
+terminal = "kitty"
+file_manager = "luciole"
+browser = "zen"
+
+[hardware]
+gpu = "intel"
+touchpad = true
+battery = true

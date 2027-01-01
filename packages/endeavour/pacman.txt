@@ -157,6 +157,7 @@ ttf-liberation
 ttf-nerd-fonts-symbols-mono
 ttf-opensans
 ty
+umbriel
 unrar
 unzip
 upower
