@@ -1,10 +1,38 @@
 [bar.default]
+background_opacity = 1.0
 center = [ "notifications", "clock" ]
+compositor_blur = false
+concave_edge_corners = false
 end = [ "tray", "clipboard", "network", "bluetooth", "volume", "brightness", "session" ]
+font_weight = 700
+margin_ends = 0
+radius = 0
+scale = 1.1000000089406967
+shadow = false
 start = [ "workspaces", "media" ]
+
+[control_center.media]
+show_visualizer = false
 
 [desktop_widgets]
 enabled = false
+
+[dock]
+background_opacity = 1.0
+compositor_blur = false
+inactive_opacity = 1.0
+inactive_scale = 1.0
+magnification = false
+radius = 0
+radius_bottom_left = 0
+radius_bottom_right = 0
+radius_top_left = 0
+radius_top_right = 0
+shadow = false
+
+[lockscreen]
+blur_intensity = 0.0
+transition = []
 
 [lockscreen_widgets]
 enabled = false
@@ -49,11 +77,54 @@ widget_order = [ "lockscreen-login-box@DP-1" ]
 enabled = true
 force = true
 
+[notification]
+background_opacity = 1.0
+
+[osd]
+background_opacity = 1.0
+
 [shell]
+corner_radius_scale = 0.0
 popup_shadows = false
 
     [shell.animation]
     enabled = false
 
+    [shell.panel]
+    shadow = false
+
     [shell.shadow]
     alpha = 0.0
+
+[theme]
+custom_palette = "Alpine-Blue"
+source = "custom"
+
+    [theme.templates]
+    builtin_ids = [ "umbriel" ]
+    enable_community_templates = false
+
+[wallpaper]
+directory = "~/Pictures/Wallpaper"
+transition_duration = 100.0
+
+    [wallpaper.default]
+    path = "~/Pictures/Wallpaper/Zorin-Dark.jpg"
+
+    [wallpaper.last]
+    path = "~/Pictures/Wallpaper/Zorin-Dark.jpg"
+
+    [wallpaper.monitors.DP-1]
+    path = "~/Pictures/Wallpaper/Zorin-Dark.jpg"
+
+[weather]
+effects = false
+
+[widget.clock]
+format = "{:%b %-d %H:%M}"
+
+    [widget.clock.actions]
+    left = "panel-toggle control-center"
+
+[widget.notifications]
+hide_when_no_unread = true
