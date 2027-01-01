@@ -8,7 +8,7 @@ autostart = ["noctalia", "kitty", "env GDK_BACKEND=x11 ulauncher --hide-window"]
 enabled = false
 radius = 3
 [input.keyboard]
-numlock_toggle = true
+numlock_toggle = false
 options = "ctrl:swapcaps"
 [input.cursor]
 theme = "redglass"

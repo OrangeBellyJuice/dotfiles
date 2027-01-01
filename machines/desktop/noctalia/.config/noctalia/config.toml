@@ -1,9 +1,9 @@
 [bar.default]
-background_opacity = 1.0
+background_opacity = 0.74999998323619366
 center = [ "notifications", "clock" ]
 compositor_blur = false
 concave_edge_corners = false
-end = [ "tray", "clipboard", "network", "bluetooth", "volume", "brightness", "session" ]
+end = [ "tray", "color_picker", "nightlight", "network", "bluetooth", "volume", "session" ]
 font_weight = 700
 margin_ends = 0
 radius = 0
@@ -104,7 +104,7 @@ custom_palette = "Alpine-Blue"
 source = "custom"
 
     [theme.templates]
-    builtin_ids = [ "umbriel" ]
+    builtin_ids = [ "btop", "luciole", "umbriel" ]
     enable_community_templates = false
 
 [wallpaper]
@@ -126,8 +126,16 @@ effects = false
 [widget.clock]
 format = "{:%b %-d %H:%M}"
 
-    [widget.clock.actions]
-    left = "panel-toggle control-center"
+[widget.media]
+hide_when_no_media = true
+max_length = 223
+
+[widget.nightlight]
+color = "on_surface"
+icon_color = "on_surface"
 
 [widget.notifications]
 hide_when_no_unread = true
+
+[widget.volume]
+show_label = false
