@@ -15,6 +15,7 @@ curl
 dbus-tools
 dnf5
 dnf5-plugins
+docker-compose
 dosfstools
 dracut-config-rescue
 duf
@@ -57,6 +58,7 @@ langpacks-en
 less
 luciole
 man-db
+moby-engine
 mpv
 ncurses
 neovim
@@ -70,7 +72,6 @@ parted
 pciutils
 plymouth
 policycoreutils
-postgresql
 prefixdevname
 procps-ng
 python3-neovim
@@ -84,7 +85,6 @@ selinux-policy-targeted
 setup
 shadow-utils
 shim-x64
-sqlite
 sssd-common
 sssd-kcm
 steam

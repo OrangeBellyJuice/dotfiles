@@ -52,6 +52,27 @@ def lines(values):
     return "".join(line + "\n" for line in sorted({v.strip() for v in values if v.strip()}))
 
 
+def uv_tools():
+    """Record top-level packages only. Exclude versions, source URLs and launchers."""
+    try:
+        output = run("uv", "tool", "list", "--color", "never")
+    except FileNotFoundError:
+        print("Skipping uv tool inventory because uv is unavailable")
+        return {}
+    names = []
+    for row in output.splitlines():
+        row = row.strip()
+        if not row or row.startswith("- "):
+            continue
+        header = re.fullmatch(r"([a-zA-Z0-9][a-zA-Z0-9._-]*)\s+v[0-9]\S*(?:\s+.*)?", row)
+        if not header:
+            raise ValueError("Unexpected uv tool list output. Check it locally.")
+        names.append(header[1])
+    if output.strip() and not names:
+        raise ValueError("No package names found in uv tool list output")
+    return {"packages/fedora/uv-tools.txt": lines(names)}
+
+
 def inventory(distro):
     if distro == "endeavouros":
         return {
@@ -68,6 +89,7 @@ def inventory(distro):
         "packages/fedora/dnf.txt": lines(packages.splitlines()),
         "packages/fedora/repositories.txt": lines(r["id"] for r in repos if r["is_enabled"]),
         "packages/fedora/flatpak.txt": lines(apps.splitlines()),
+        **uv_tools(),
     }
 
 
@@ -196,7 +218,10 @@ def refresh(dry_run=False, include_shared=False):
         targets.update(shared_snapshots())
 
     # Validate the entire batch before replacing individual files on the same filesystem.
-    allow_empty = {"packages/endeavour/foreign.txt", "packages/fedora/flatpak.txt"}
+    allow_empty = {
+        "packages/endeavour/foreign.txt", "packages/fedora/flatpak.txt",
+        "packages/fedora/uv-tools.txt",
+    }
     with tempfile.TemporaryDirectory(dir=REPO / ".git") as tmp:
         changes = []
         for rel, text in targets.items():

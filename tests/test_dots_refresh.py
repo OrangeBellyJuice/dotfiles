@@ -41,6 +41,9 @@ class RefreshTests(unittest.TestCase):
         self.results = {
             ("pacman", "-Qqen"): "bat\nfish\n",
             ("pacman", "-Qqem"): "",
+            ("uv", "tool", "list", "--color", "never"):
+                "duckdb-cli v2.0.1\n- duckdb\n- duckdb-cli\n"
+                "debugpy v1.8.23\n- debugpy\n- debugpy-adapter\n",
             ("dnf5", "repoquery", "--userinstalled",
              r"--queryformat=%{name}\n"): "fish\nbat\nfish\n",
             ("dnf5", "repo", "list", "--enabled", "--json"):
@@ -103,6 +106,7 @@ class RefreshTests(unittest.TestCase):
         dr.refresh()
         packages = self.repo / "packages/fedora"
         self.assertEqual((packages / "dnf.txt").read_text(), "bat\nfish\n")
+        self.assertEqual((packages / "uv-tools.txt").read_text(), "debugpy\nduckdb-cli\n")
         self.assertEqual((packages / "repositories.txt").read_text(), "fedora\n")
         self.assertIn("app.zen_browser.zen", (packages / "flatpak.txt").read_text())
         self.assertFalse((self.repo / "packages/endeavour").exists())
@@ -111,6 +115,34 @@ class RefreshTests(unittest.TestCase):
         self.assertTrue((self.repo / "machines/desktop/noctalia/.config/noctalia/config.toml").is_file())
         self.assertTrue((self.repo / "machines/desktop/system/etc/tmpfiles.d/noctalia-greeter.conf").is_file())
         self.assertEqual([p.name for p in (self.repo / "machines/laptop").iterdir()], ["profile.toml"])
+
+    def test_uv_missing_preserves_the_previous_list(self):
+        with patch.object(dr, "run", side_effect=FileNotFoundError):
+            self.assertEqual(dr.uv_tools(), {})
+
+    def test_uv_dry_run_and_empty_inventory(self):
+        self.desktop()
+        before = self.snapshot()
+        dr.refresh(dry_run=True)
+        self.assertEqual(self.snapshot(), before)
+        self.assertIn("Would update packages/fedora/uv-tools.txt", self.stdout.getvalue())
+        self.results["uv", "tool", "list", "--color", "never"] = ""
+        dr.refresh()
+        self.assertEqual((self.repo / "packages/fedora/uv-tools.txt").read_bytes(), b"")
+
+    def test_uv_source_details_stay_local(self):
+        with patch.object(dr, "run", return_value="example v1.0 (from file:///home/me)\n- run\n"):
+            self.assertEqual(dr.uv_tools(), {"packages/fedora/uv-tools.txt": "example\n"})
+
+    def test_uv_unknown_format_aborts_before_writing(self):
+        self.desktop()
+        before = self.snapshot()
+        for output in ("- example\n", "unknown output with private data\n"):
+            self.results["uv", "tool", "list", "--color", "never"] = output
+            with self.assertRaises(ValueError) as caught:
+                dr.refresh()
+            self.assertNotIn("private", str(caught.exception))
+            self.assertEqual(self.snapshot(), before)
 
     def test_desktop_opt_in(self):
         self.desktop()

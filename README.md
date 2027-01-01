@@ -235,15 +235,63 @@ the editor setup.
 
 ### Fedora desktop
 
-```sh
-sudo dnf install gcc gcc-c++ make cmake sqlite postgresql python3-neovim
-uv tool install debugpy
+```fish
+cd ~/dotfiles
+sudo dnf5 install gcc gcc-c++ make cmake python3-neovim uv moby-engine docker-cli docker-compose
+for tool in (cat packages/fedora/uv-tools.txt)
+    uv tool install "$tool"
+end
+fish_add_path (uv tool dir --bin)
 ```
 
-In Fish, run `fish_add_path (uv tool dir --bin)` and restart Neovim.
-Check `:echo exepath('debugpy-adapter')`. The adapter lives in uv's tool
-environment, so the system Python may still report that it cannot import
-`debugpy`. The `python3-neovim` package supplies the editor's Python provider.
+Restart Neovim and check `:echo exepath('debugpy-adapter')`. The adapter
+lives in uv's tool environment. The `python3-neovim` package supplies the
+editor's Python provider.
+
+#### Local databases
+
+I run DuckDB directly and keep PostgreSQL 18 in Docker. For a throwaway
+session, run `duckdb`. To keep the data, open `duckdb analytics.duckdb`
+in a project directory. Upgrade the CLI with `uv tool upgrade duckdb-cli`.
+
+On a fresh Fedora install, run these commands in Fish. Stow manages the
+[shortcuts](machines/desktop/local-sql/.config/fish/conf.d/local-postgres.fish).
+The [Compose file](machines/desktop/postgres/compose.yaml) is a template.
+Compare any existing copy before replacing it.
+
+```fish
+cd ~/dotfiles
+stow -nv --no-folding -d machines/desktop -t "$HOME" local-sql
+and stow -v --no-folding -d machines/desktop -t "$HOME" local-sql
+and source ~/.config/fish/conf.d/local-postgres.fish
+
+mkdir -p ~/Projects/local-postgres
+cp -n machines/desktop/postgres/compose.yaml ~/Projects/local-postgres/
+cd ~/Projects/local-postgres
+if not test -e .env
+    python3 -c 'import os, secrets; os.umask(0o077); open(".env", "x").write("POSTGRES_PASSWORD=" + secrets.token_hex(32) + "\n")'
+end
+sudo systemctl disable docker.service docker.socket
+sudo docker compose config --quiet
+and pgstart
+and pgshell -c 'SELECT current_database(), version();'
+```
+
+Keep `.env` in the live project. The image uses its password when
+initializing an empty volume. Changing the file later does not rotate
+the database password. The named volume survives container replacement.
+Keep a separate backup of important data and avoid `docker compose down -v`.
+
+| Fish command | What it does |
+| --- | --- |
+| `pgstart` | Start Docker and wait for PostgreSQL to become healthy. |
+| `pgstatus` | Check the container without starting Docker. |
+| `pgshell` | Open the container's psql as `postgres` on `analytics`. Exit with `\q`. |
+| `pgstop` | Stop PostgreSQL and keep its data. |
+| `dockerstop` | Stop Docker and its socket when no containers are running. |
+
+PostgreSQL has networking disabled. In Neovim I can use `:terminal pgshell`
+with Fish as the shell. A host-side Dadbod connection needs separate setup.
 
 ### EndeavourOS laptop
 
@@ -258,7 +306,7 @@ The `gcc` package supplies both `gcc` and `g++`.
 | C and C++ | Check that `clangd` attaches. For CMake projects, configure a debug build with `-DCMAKE_EXPORT_COMPILE_COMMANDS=ON`. Point CodeLLDB at the compiled executable. |
 | SQL | Open Dadbod, choose a connection and start a new query. Run `SELECT 1;` and check `:ConformInfo` for SQLFluff. |
 
-For a local SQL session, run this from a directory containing
+On a machine with the SQLite CLI, run this from a directory containing
 `analytics.db`. The connection lasts for that Neovim process.
 
 ```sh
@@ -304,11 +352,16 @@ dots-refresh --dry-run
 
 | Source | What gets refreshed |
 | --- | --- |
-| Fedora | DNF5 user-installed packages, enabled repository IDs and Flatpak apps with origin and installation |
+| Fedora | DNF5 user-installed packages, enabled repository IDs, Flatpak apps with origin and installation, and [uv tool names](packages/fedora/uv-tools.txt) |
 | EndeavourOS | Explicitly installed native and foreign packages from pacman |
 | Both machines | The active machine's filtered Noctalia export, `/etc/greetd/config.toml` and zram configuration when present |
 | Desktop only | `/etc/tmpfiles.d/noctalia-greeter.conf` when present |
 | Shared snapshots | Ulauncher settings, shortcuts, extensions and Kitty's `current-theme.conf` |
+
+The Fedora uv list records top-level tool names for reinstalling from the
+default index. Review it before installing. Versions, extras, sources and
+executable aliases stay out of the list. If uv is missing, the previous
+list stays in place. I maintain the PostgreSQL template by hand.
 
 The laptop refreshes shared snapshots by default. On the desktop, preview
 an intentional shared update with `dots-refresh --dry-run --include-shared`

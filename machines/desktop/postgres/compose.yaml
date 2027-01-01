@@ -1,0 +1,23 @@
+# Fedora desktop • run from ~/Projects/local-postgres
+# Keep the local .env file out of version control.
+name: local-postgres
+
+services:
+  postgres:
+    image: postgres:18
+    restart: "no"
+    network_mode: none
+    environment:
+      POSTGRES_DB: analytics
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Create the local .env file first}"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "analytics"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+volumes:
+  postgres-data: {}
