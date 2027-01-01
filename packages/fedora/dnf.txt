@@ -9,6 +9,7 @@ bat
 btop
 btrfs-progs
 chrony
+cmake
 coreutils
 curl
 dbus-tools
@@ -29,6 +30,7 @@ fish
 flatpak
 fwupd
 fzf
+gcc-c++
 git
 git-filter-repo
 gitleaks
@@ -66,8 +68,10 @@ parted
 pciutils
 plymouth
 policycoreutils
+postgresql
 prefixdevname
 procps-ng
+python3-neovim
 rootfiles
 rpm
 rsync
@@ -76,6 +80,7 @@ selinux-policy-targeted
 setup
 shadow-utils
 shim-x64
+sqlite
 sssd-common
 sssd-kcm
 stow
