@@ -286,6 +286,16 @@ git diff
 
 The script asks Noctalia to omit credentials, removes location settings,
 shortens home paths and validates the export before replacing snapshots.
+I adjust Night Light throughout the day. Both profiles leave
+`nightlight.temperature_day` and `nightlight.temperature_night` out of
+the snapshot and retain the rest of my Night Light settings. Refreshing
+does not change the running shell.
+
+The Fedora snapshot references `Alpine-Blue.json` and `Zorin-Dark.jpg`.
+Before restoring it, I copy the palette into `~/.config/noctalia/palettes/`
+and restore the wallpaper from my backup to `~/Pictures/Wallpaper/`.
+I keep the laptop's Titan theme separate.
+
 I check new files, private URLs and personal paths before publishing.
 Stage only the intended paths, then run `git diff --cached --check` and
 `git diff --cached`. The script leaves staging, committing and pushing to me.

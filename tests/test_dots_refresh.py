@@ -162,6 +162,29 @@ class RefreshTests(unittest.TestCase):
             self.assertNotIn("sensitive", str(caught.exception))
             self.assertEqual(self.snapshot(), before)
 
+    def test_manual_temperatures_do_not_change_snapshot(self):
+        for day, night in ((3200, 4000), (4000, 4000), (6500, 3000)):
+            with self.subTest(day=day, night=night):
+                raw = ("[nightlight]\nenabled = true\nforce = true\n"
+                       f"temperature_day = {day}\n  temperature_night={night}\n"
+                       "\n[theme]\ncustom_palette = \"Alpine-Blue\"\n")
+                expected = ('[nightlight]\nenabled = true\nforce = true\n'
+                            '\n[theme]\ncustom_palette = "Alpine-Blue"\n')
+                self.assertEqual(dr.portable_config(raw), expected)
+                self.assertEqual(dr.portable_config(expected), expected)
+
+    def test_temperature_only_table_does_not_leave_an_empty_section(self):
+        raw = "[nightlight]\ntemperature_day = 3200\n\n[bar.default]\nradius = 0\n"
+        self.assertEqual(dr.portable_config(raw), "[bar.default]\nradius = 0\n")
+        raw = "[dock]\nradius = 0\n\n[nightlight]\ntemperature_night = 3100\n"
+        self.assertEqual(dr.portable_config(raw), "[dock]\nradius = 0\n")
+
+    def test_only_direct_nightlight_temperatures_are_ignored(self):
+        raw = ("[nightlight]\ntemperature_night = 3400\nenabled = false\n"
+               "[nightlight.custom]\ntemperature_day = 1\n"
+               "[other]\ntemperature_night = 2\n")
+        self.assertEqual(dr.portable_config(raw), raw.replace("temperature_night = 3400\n", ""))
+
     def test_unfiltered_location_rejected(self):
         with self.assertRaises(ValueError):
             dr.portable_config('location.city = "private"\n[wallpaper]\npath = "ok"\n')

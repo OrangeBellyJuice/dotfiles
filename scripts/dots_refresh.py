@@ -96,26 +96,42 @@ def check_json(value, rel):
 
 
 def portable_config(raw):
-    """Remove location data before writing even the temporary Noctalia export."""
+    """Keep location and manual Night Light temperatures out of snapshots."""
     original = tomllib.loads(raw)
     if not original:
         raise ValueError("Empty Noctalia export")
+    temperatures = {"temperature_day", "temperature_night"}
+    nightlight = original.get("nightlight", {})
+    omit_table = bool(nightlight) and set(nightlight) <= temperatures
     result = []
     section = ""
+    in_nightlight = False
     for line in raw.splitlines(keepends=True):
-        header = re.fullmatch(r"\[+([^\]]+)\]+", line.strip())
+        header = re.fullmatch(r"\[+([^\]]+)\]+\s*(?:#.*)?", line.strip())
         if header:
             section = header[1].split(".")[0].strip()
+            in_nightlight = header[1].strip() == "nightlight"
         if section == "location":
             continue
+        if in_nightlight:
+            key, equals, _ = line.partition("=")
+            if omit_table or (equals and key.strip() in temperatures):
+                continue
         line = line.replace(str(HOME) + "/", "~/")
         if section == "wallpaper" and re.match(r"\s*(path|directory)\s*=", line):
             line = re.sub(r'~/Downloads(?=/|")', "~/Pictures/Wallpaper", line)
         result.append(line)
+    if in_nightlight and omit_table and result and not result[-1].strip():
+        result.pop()  # Drop the separator before an omitted final table.
     text = "".join(result)
     clean = tomllib.loads(text)
-    if not clean or set(clean) != set(original) - {"location"}:
+    expected = set(original) - {"location"}
+    if omit_table:
+        expected.remove("nightlight")
+    if not clean or set(clean) != expected:
         raise ValueError("Unexpected Noctalia tables after filtering")
+    if temperatures.intersection(clean.get("nightlight", {})):
+        raise ValueError("Unexpected Night Light temperature syntax in export")
     return text
 
 
