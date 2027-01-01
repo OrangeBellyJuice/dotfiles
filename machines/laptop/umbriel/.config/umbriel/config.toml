@@ -1,10 +1,11 @@
 [include]
 files = []
 [include.optional]
-files = []
+files = ["noctalia.toml"]
 [general]
 autostart = ["noctalia", "kitty", "env GDK_BACKEND=x11 ulauncher --hide-window"]
 [appearance.blur]
+enabled = false
 radius = 3
 [input.keyboard]
 numlock_toggle = false
@@ -96,7 +97,7 @@ extent_presets = [0.333, 0.5, 0.667]
 [layout.scrolling]
 default_extent_fraction = 0.5
 [[window_rule]]
-blur = true
+blur = false
 [[window_rule]]
 match.app_id = "^dev.noctalia.Noctalia$"
 default_floating = true
@@ -127,9 +128,9 @@ border_width = 0
 corner_radius = 0
 [[layer_rule]]
 match.namespace = "^noctalia-(bar-[^\"]+|notification|dock|panel|attached-panel|osd|desktop-widget-[^\"]*)$"
-blur = true
+blur = false
 blur_ignore_alpha = 0.4
-blur_popups = true
+blur_popups = false
 [[layer_rule]]
 match.namespace = "^noctalia-(notification|dock|panel|attached-panel|osd)$"
 blur_optimized = false
@@ -137,3 +138,15 @@ blur_optimized = false
 enabled = true
 delay_ms = 500
 action = "overview-open"
+
+[animation]
+enabled = false
+
+[appearance]
+corner_radius = 0
+
+[appearance.shadow]
+enabled = false
+
+[overview]
+background_blur = false

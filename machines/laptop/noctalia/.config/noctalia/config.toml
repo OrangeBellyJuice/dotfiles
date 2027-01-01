@@ -1,6 +1,8 @@
 [bar.default]
-background_opacity = 0.4999999888241291
+background_opacity = 1.0
 center = [ "notifications", "clock" ]
+compositor_blur = false
+concave_edge_corners = false
 end = [ "tray", "color_picker", "nightlight", "network", "bluetooth", "volume", "battery", "session" ]
 font_weight = 600
 margin_ends = 0
@@ -8,11 +10,27 @@ radius = 0
 shadow = false
 start = [ "workspaces", "media" ]
 
+[control_center.media]
+show_visualizer = false
+
 [dock]
+background_opacity = 1.0
+compositor_blur = false
+inactive_opacity = 1.0
+inactive_scale = 1.0
+magnification = false
+radius = 0
+radius_bottom_left = 0
+radius_bottom_right = 0
+radius_top_left = 0
+radius_top_right = 0
 reserve_space = false
+shadow = false
 
 [lockscreen]
+blur_intensity = 0.0
 fingerprint = false
+transition = []
 
 [lockscreen_widgets]
 enabled = false
@@ -85,15 +103,21 @@ widget_order = [ "lockscreen-login-box@eDP-1", "lockscreen-login-box@DP-3" ]
 [nightlight]
 enabled = true
 force = true
-temperature_day = 4000
 
-[osd.kinds]
-nightlight = false
+[notification]
+background_opacity = 1.0
+
+[osd]
+background_opacity = 1.0
+
+    [osd.kinds]
+    nightlight = false
 
 [plugins]
 enabled = [ "alexander/screen-toolkit", "jonilchan/display-manager" ]
 
 [shell]
+corner_radius_scale = 0.0
 popup_shadows = false
 
     [shell.animation]
@@ -112,6 +136,9 @@ popup_shadows = false
     [shell.screenshot]
     directory = "~/Pictures/Screenshots"
 
+    [shell.shadow]
+    alpha = 0.0
+
 [theme]
 builtin = "Nord"
 community_palette = "Zenbones"
@@ -120,11 +147,12 @@ source = "custom"
 wallpaper_scheme = "vibrant"
 
     [theme.templates]
-    builtin_ids = [ "btop", "gtk3", "sway" ]
+    builtin_ids = [ "btop", "gtk3", "sway", "umbriel" ]
 
 [wallpaper]
 directory = "~/Pictures/Wallpaper"
 sync_transitions = false
+transition_duration = 100.0
 
     [wallpaper.default]
     path = "~/Pictures/Wallpaper/EndeavourOS-Titan_Nova.png"
@@ -134,6 +162,9 @@ sync_transitions = false
 
     [wallpaper.monitors.eDP-1]
     path = "~/Pictures/Wallpaper/EndeavourOS-Titan_Nova.png"
+
+[weather]
+effects = false
 
 [widget.battery]
 display_mode = "graphic"
@@ -156,5 +187,5 @@ hide_when_no_unread = true
 show_label = false
 
 [widget.workspaces]
-capsule = true
+capsule = false
 font_scale = 1.25
