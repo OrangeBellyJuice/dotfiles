@@ -1,0 +1,49 @@
+{
+  "version": 2,
+  "base": "Zorin Nightfall",
+  "dark": {
+    "primary": "#83C5FF",
+    "on_primary": "#051729",
+    "secondary": "#72DCF7",
+    "on_secondary": "#051729",
+    "tertiary": "#B2C3FF",
+    "on_tertiary": "#051729",
+    "error": "#FFA8A6",
+    "on_error": "#051729",
+    "surface": "#061F34",
+    "on_surface": "#E7F5FF",
+    "surface_container": "#123651",
+    "on_surface_variant": "#ACCBE2",
+    "outline_variant": "#739EBB",
+    "hover": "#23516E",
+    "on_hover": "#E7F5FF",
+    "terminal": {
+      "background": "#051729",
+      "foreground": "#E7F5FF",
+      "cursor": "#83C5FF",
+      "cursor_text": "#051729",
+      "selection_bg": "#72DCF7",
+      "selection_fg": "#051729",
+      "normal": {
+        "black": "#051729",
+        "red": "#FFA8A6",
+        "green": "#8EDBC2",
+        "yellow": "#F2D496",
+        "blue": "#83C5FF",
+        "magenta": "#B8B4FA",
+        "cyan": "#72DCF7",
+        "white": "#E7F5FF"
+      },
+      "bright": {
+        "black": "#739EBB",
+        "red": "#FFC1C0",
+        "green": "#AFE5D4",
+        "yellow": "#F6E0B4",
+        "blue": "#A7D6FF",
+        "magenta": "#CDCAFB",
+        "cyan": "#9BE6F9",
+        "white": "#EEF8FF"
+      }
+    }
+  }
+}
