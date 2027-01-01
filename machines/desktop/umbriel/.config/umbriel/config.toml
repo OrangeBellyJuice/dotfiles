@@ -9,6 +9,9 @@ radius = 3
 [input.keyboard]
 numlock_toggle = true
 options = "ctrl:swapcaps"
+[input.cursor]
+theme = "redglass"
+size = 24
 [input.focus]
 follows_mouse = "sloppy" # "off", "sloppy", or "always"; always also refocuses after layout and workspace changes.
 [keybinds]
