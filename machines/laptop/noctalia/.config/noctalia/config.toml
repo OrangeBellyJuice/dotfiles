@@ -85,7 +85,7 @@ widget_order = [ "lockscreen-login-box@eDP-1", "lockscreen-login-box@DP-3" ]
 [nightlight]
 enabled = true
 force = true
-temperature_day = 3400
+temperature_day = 4000
 
 [osd.kinds]
 nightlight = false
