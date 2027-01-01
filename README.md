@@ -156,6 +156,35 @@ cp -n ulauncher/.config/ulauncher/extensions.json ~/.config/ulauncher/
 cp -n kitty/.config/kitty/current-theme.conf ~/.config/kitty/
 ```
 
+### 6. Install the Fedora desktop font and cursor
+
+I use Symbols Nerd Font Mono for icons and Redglass for the pointer.
+These files live in my home directory, so the DNF inventory and
+`dots-refresh` leave them out. Run the following in Fish on the desktop
+with `curl`, `tar`, `zstd` and `fontconfig` installed.
+
+```fish
+mkdir -p ~/.local/share/fonts ~/.icons
+set assets (mktemp -d)
+and curl -fL https://raw.githubusercontent.com/ryanoasis/nerd-fonts/v3.5.1/patched-fonts/NerdFontsSymbolsOnly/SymbolsNerdFontMono-Regular.ttf -o "$assets/SymbolsNerdFontMono-Regular.ttf"
+and install -m 644 "$assets/SymbolsNerdFontMono-Regular.ttf" ~/.local/share/fonts/
+and fc-cache -f ~/.local/share/fonts
+and curl -fL https://archlinux.org/packages/extra/any/xcursor-themes/download/ -o "$assets/cursors.tar.zst"
+and tar --zstd -xf "$assets/cursors.tar.zst" -C ~/.icons --strip-components=3 usr/share/icons/redglass
+```
+
+Only the Redglass files are extracted from the Arch archive. The
+[desktop Umbriel configuration](machines/desktop/umbriel/.config/umbriel/config.toml)
+already selects `redglass` at size `24`. In an Umbriel session, reload and
+check the active settings.
+
+```fish
+fc-match 'Symbols Nerd Font Mono'
+umbriel msg config-reload
+umbriel config get input.cursor.theme
+umbriel config get input.cursor.size
+```
+
 ## Development tools
 
 The [LazyVim extras](nvim/.config/nvim/lazyvim.json) enable Python, SQL,
