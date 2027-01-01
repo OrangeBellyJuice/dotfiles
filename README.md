@@ -302,3 +302,24 @@ python3 scripts/shared_packages.py
 
 In Fish, run `dots-refresh --dry-run` again after a refresh. An unchanged
 machine should report that its snapshots are up to date.
+
+---
+
+## In loving memory of Zorin OS 🫡
+
+Zorin, you were my gateway into Linux. I installed you because I wanted
+a desktop that just worked.
+
+I now write unit tests for my dotfiles.
+
+When it came time to say goodbye, I backed up 123 GB and verified all
+468,276 entries. Only then did I realize I’d forgotten the wallpaper.
+
+So I went back for the mountains.
+
+They’re still on my desktop. I built an entire colour palette around
+them and called it **Alpine Blue**.
+
+You served me well, old friend.
+
+*Gone from the SSD. Somehow still my wallpaper.*
